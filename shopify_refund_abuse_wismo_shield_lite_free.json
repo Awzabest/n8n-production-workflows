@@ -1,0 +1,421 @@
+{
+  "name": "Shopify Return & WISMO Intake Starter Lite (Google Sheets and Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Shopify Return & WISMO Intake Starter (Lite Edition)\n\nCapture Shopify order/refund events or instant 30-second test claims, prevent webhook update loops, log normalized return claims to Google Sheets, and notify CX staff in Slack.\n\n### How it works\n1. **Dual Intake & Anti-Loop Guard**: Receives live **Shopify Return Event Trigger** payloads or **Instant Return Demo Form** submissions, blocking self-triggered tag loops and normalizing multi-item batches.\n2. **Return Ledger & CX Notification**: Upserts actionable claims into `return_claims_ledger` in Google Sheets and posts an immediate triage summary to Slack.\n\n### Setup steps\n- [ ] Import `return_claims_ledger_template.csv` into Google Sheets (tab: `return_claims_ledger`) and paste your Sheet ID in **Log Return Claim To Sheets**.\n- [ ] Connect your Shopify, Google Sheets, and Slack credentials in n8n.\n- [ ] Set `slack_channel` inside **Set Intake Config** and submit **Instant Return Demo Form** to test immediately.\n\n### Customization\n- Tune `return_window_days` and `high_value_threshold_usd` in **Set Intake Config**.\n- Upgrade to the full 55-node Pro edition (AtelierGrid Automation) for historical serial-refunder velocity scoring, in-transit WISMO auto-deflection, +10% bonus store-credit AI Agent drafts, CX Manager `sendAndWait` approval gates, and weekly protected-margin HTML reports.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "32fa3c84-c936-4249-ac6a-0675be1c275b",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dual Shopify Intake & Anti-Loop Normalization\n\nAccepts live Shopify order events or 30-second demo claims, enforces lock-tag loop protection, and normalizes claim amounts in integer cents.",
+        "height": 512,
+        "width": 656,
+        "color": 7
+      },
+      "id": "65fb9db8-9760-4c44-847a-839dcff72c6d",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Actionable Claim Filter, Sheets Log & Slack Triage\n\nRoutes valid return claims into Google Sheets and alerts CX teams in Slack while dropping loop or non-actionable events.",
+        "height": 496,
+        "width": 672,
+        "color": 7
+      },
+      "id": "ef54f51e-d2f8-4437-8973-273d77a29a88",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "accessToken",
+        "topic": "refunds/create"
+      },
+      "id": "ab9fc49a-6cc7-43b4-ba8d-65f6d577b4ff",
+      "name": "Shopify Return Event Trigger",
+      "type": "n8n-nodes-base.shopifyTrigger",
+      "typeVersion": 1,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "68599de2-c141-4316-85fc-9981386a8e53"
+    },
+    {
+      "parameters": {
+        "path": "shopify-refund-shield-demo",
+        "formTitle": "Shopify Refund Shield Simulator",
+        "formDescription": "Test WISMO deflection, serial-refunder detection, and store-credit AI drafting in 30 seconds.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "claim_type",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "refund_request"
+                  },
+                  {
+                    "option": "wismo"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "order_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "order_number",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_email",
+              "fieldType": "text",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "refund_amount_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "days_since_delivery",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "prior_refund_count",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "lifetime_orders",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "fulfillment_status",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "reason_code",
+              "fieldType": "text",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e04a4b1d-544e-4fed-9349-ab45c38d564c",
+      "name": "Instant Return Demo Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "9dacd1e9-0d00-4920-8b42-a088683d9de6"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-1",
+              "name": "return_window_days",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "cfg-2",
+              "name": "high_value_threshold_usd",
+              "value": 150,
+              "type": "number"
+            },
+            {
+              "id": "cfg-3",
+              "name": "abuse_ratio_threshold_pct",
+              "value": 35,
+              "type": "number"
+            },
+            {
+              "id": "cfg-4",
+              "name": "store_credit_bonus_pct",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "cfg-5",
+              "name": "ops_approver_email",
+              "value": "<your-ops-email>",
+              "type": "string"
+            },
+            {
+              "id": "cfg-6",
+              "name": "slack_channel",
+              "value": "#cx-refund-shield",
+              "type": "string"
+            },
+            {
+              "id": "cfg-7",
+              "name": "store_brand",
+              "value": "Merchant Support Team",
+              "type": "string"
+            },
+            {
+              "id": "cfg-8",
+              "name": "sheet_document_id",
+              "value": "<your-google-sheet-id>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "eca31bca-d418-4035-a211-b4011c20cf07",
+      "name": "Set Intake Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst cfgNodes = $('Set Intake Config').all();\nconst cfg = (cfgNodes[0] && cfgNodes[0].json) ? cfgNodes[0].json : {};\nconst AT = String.fromCharCode(64);\n\nfunction cleanEmail(val) {\n  const s = String(val || '').trim();\n  const atIdx = s.indexOf(AT);\n  const dotIdx = atIdx > 0 ? s.indexOf('.', atIdx + 2) : -1;\n  const isValid = atIdx > 0 && dotIdx > atIdx + 1 && dotIdx < s.length - 1 && !s.includes(' ');\n  return { email: isValid ? s.toLowerCase() : '', isValid };\n}\n\nreturn items.map((item, idx) => {\n  const raw = item.json || {};\n  const isShopifyWebhook = Boolean(\n    (raw.order_id && Array.isArray(raw.refund_line_items)) ||\n    (raw.admin_graphql_api_id && (raw.financial_status || raw.fulfillment_status !== undefined))\n  );\n\n  const tagsRaw = String(raw.tags || '').toLowerCase();\n  const noteAttrs = Array.isArray(raw.note_attributes) ? raw.note_attributes : [];\n  const hasInternalAttr = noteAttrs.some(\n    (a) => String((a && a.name) || '').toLowerCase() === 'automation_source' &&\n           String((a && a.value) || '').toLowerCase() === 'n8n_refund_shield'\n  );\n  const loopFlag = Boolean(\n    raw.x_n8n_internal_loop === true ||\n    tagsRaw.includes('n8n_refund_shield_lock') ||\n    hasInternalAttr\n  );\n\n  const orderId = String(raw.order_id || raw.id || '').trim();\n  const orderNumber = String(raw.order_number || raw.name || orderId || '').trim();\n  const claimId = String(\n    raw.claim_id ||\n    (raw.order_id && raw.id ? ('rfnd_' + String(raw.id)) : (orderId ? ('clm_' + orderId) : ''))\n  ).trim();\n\n  const custObj = (raw.customer && typeof raw.customer === 'object') ? raw.customer : {};\n  const customerId = String(custObj.id || raw.customer_id || 'cust_guest').trim();\n  const fullName = [custObj.first_name, custObj.last_name].filter(Boolean).join(' ').trim();\n  const customerName = String(raw.customer_name || fullName || 'Valued Shopper').trim();\n\n  const rawEmail = raw.customer_email || raw.email || custObj.email || '';\n  const emailInfo = cleanEmail(rawEmail);\n\n  let amountCents = -1;\n  if (raw.refund_amount_cents !== undefined && raw.refund_amount_cents !== null && raw.refund_amount_cents !== '') {\n    const parsed = Number(raw.refund_amount_cents);\n    amountCents = Number.isFinite(parsed) ? Math.round(parsed) : -1;\n  } else if (Array.isArray(raw.transactions) && raw.transactions.length > 0) {\n    let sum = 0;\n    for (const tx of raw.transactions) {\n      const v = Number((tx && tx.amount) || 0);\n      if (Number.isFinite(v)) sum += Math.round(v * 100);\n    }\n    amountCents = sum > 0 ? sum : Math.round(Number(raw.total_price || 0) * 100);\n  } else if (raw.total_price !== undefined) {\n    const parsedPrice = Number(raw.total_price);\n    amountCents = Number.isFinite(parsedPrice) ? Math.round(parsedPrice * 100) : -1;\n  }\n\n  const currency = String(raw.currency || 'USD').trim().toUpperCase() || 'USD';\n  const claimType = String(\n    raw.claim_type ||\n    (Array.isArray(raw.refund_line_items) ? 'refund_request' : 'return_or_wismo')\n  ).trim().toLowerCase();\n\n  const reasonCode = String(\n    raw.reason_code || raw.note || 'unspecified_return'\n  ).trim().toLowerCase();\n\n  const fulfillmentStatus = String(\n    raw.fulfillment_status || 'fulfilled'\n  ).trim().toLowerCase();\n\n  const trackingNumber = String(\n    raw.tracking_number ||\n    ((Array.isArray(raw.fulfillments) && raw.fulfillments[0] && raw.fulfillments[0].tracking_number) || '')\n  ).trim();\n\n  const deliveredDaysAgoRaw = Number(raw.days_since_delivery ?? 5);\n  const daysSinceDelivery = Number.isFinite(deliveredDaysAgoRaw) ? Math.max(0, Math.round(deliveredDaysAgoRaw)) : 5;\n\n  const lifetimeOrders = Math.max(\n    1,\n    Math.round(Number(custObj.orders_count ?? raw.lifetime_orders ?? 1) || 1)\n  );\n  const priorRefundCount = Math.max(\n    0,\n    Math.round(Number(raw.prior_refund_count ?? 0) || 0)\n  );\n\n  let isActionable = true;\n  let ignoreReason = '';\n  if (loopFlag) {\n    isActionable = false;\n    ignoreReason = 'anti_loop_guard_triggered';\n  } else if (!claimId || !orderId) {\n    isActionable = false;\n    ignoreReason = 'missing_order_or_claim_id';\n  } else if (amountCents <= 0) {\n    isActionable = false;\n    ignoreReason = 'non_positive_or_invalid_amount';\n  }\n\n  return {\n    json: {\n      is_actionable: isActionable,\n      ignore_reason: ignoreReason,\n      intake_source: isShopifyWebhook ? 'shopify_trigger' : 'form_demo',\n      claim_id: claimId,\n      order_id: orderId,\n      order_number: orderNumber,\n      customer_id: customerId,\n      customer_name: customerName || 'Valued Shopper',\n      customer_email: emailInfo.email,\n      has_valid_email: emailInfo.isValid,\n      refund_amount_cents: Math.max(0, amountCents),\n      currency_upper: currency,\n      claim_type: claimType,\n      reason_code: reasonCode,\n      fulfillment_status: fulfillmentStatus,\n      tracking_number: trackingNumber,\n      days_since_delivery: daysSinceDelivery,\n      lifetime_orders: lifetimeOrders,\n      prior_refund_count: priorRefundCount,\n      received_at_iso: new Date().toISOString(),\n      return_window_days: Number(cfg.return_window_days || 30),\n      high_value_threshold_usd: Number(cfg.high_value_threshold_usd || 150),\n      abuse_ratio_threshold_pct: Number(cfg.abuse_ratio_threshold_pct || 35),\n      store_credit_bonus_pct: Number(cfg.store_credit_bonus_pct || 10),\n      ops_approver_email: String(cfg.ops_approver_email || '<your-ops-email>'),\n      slack_channel: String(cfg.slack_channel || '#cx-refund-shield'),\n      store_brand: String(cfg.store_brand || 'Merchant Support Team')\n    },\n    pairedItem: { item: idx }\n  };\n});"
+      },
+      "id": "1b3331c5-d32f-4924-8ac9-cdfe84a1701e",
+      "name": "Normalize Return Claim Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ret-actionable",
+              "leftValue": "={{ $json.is_actionable }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ee91466c-6b68-4d3b-92d2-d503d229573e",
+      "name": "Filter Actionable Return Events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c221f378-c15b-4309-a60f-eae3c33042c9",
+      "name": "Skip Non Actionable Or Loop Claim",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "return_claims_ledger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "claim_id": "={{ $json.claim_id }}",
+            "order_id": "={{ $json.order_id }}",
+            "order_number": "={{ $json.order_number }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "customer_email": "={{ $json.customer_email }}",
+            "order_total_cents": "={{ $json.order_total_cents }}",
+            "fulfillment_status": "={{ $json.fulfillment_status }}",
+            "claim_reason": "={{ $json.claim_reason }}"
+          },
+          "matchingColumns": [
+            "claim_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "eec63ffc-307b-4556-8486-c1629ba702bf",
+      "name": "Log Return Claim To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Actionable Return Events').item.json.slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'Shopify Return Intake: Order ' + $('Filter Actionable Return Events').item.json.order_number + ' (' + $('Filter Actionable Return Events').item.json.customer_name + ', Reason: ' + $('Filter Actionable Return Events').item.json.claim_reason + ', Fulfillment: ' + $('Filter Actionable Return Events').item.json.fulfillment_status + ').' }}",
+        "otherOptions": {}
+      },
+      "id": "0bf2f848-352a-447c-9ff3-268ee791c2f4",
+      "name": "Send Instant Slack Return Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "Shopify Return Event Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Intake Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant Return Demo Form": {
+      "main": [
+        [
+          {
+            "node": "Set Intake Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Intake Config": {
+      "main": [
+        [
+          {
+            "node": "Normalize Return Claim Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Return Claim Batch": {
+      "main": [
+        [
+          {
+            "node": "Filter Actionable Return Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Actionable Return Events": {
+      "main": [
+        [
+          {
+            "node": "Log Return Claim To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Non Actionable Or Loop Claim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Return Claim To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Slack Return Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

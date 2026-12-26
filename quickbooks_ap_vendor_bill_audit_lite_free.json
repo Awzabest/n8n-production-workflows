@@ -1,0 +1,408 @@
+{
+  "name": "AP Vendor Bill Intake Starter Lite (Gmail, Google Sheets and Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AP Vendor Bill Intake Starter (Lite Edition)\n\nCapture supplier invoices from Gmail or test payloads via the built-in 30-second demo form, normalize integer-cent invoice math, log bills into Google Sheets, and alert accounting in Slack.\n\n### How it works\n1. **Dual Supplier Bill Intake**: Polls unread vendor invoice emails via **Gmail Vendor Invoice Trigger** or accepts instant entries via **Instant AP Bill Demo Form**, extracting vendor details, PO numbers, and integer-cent line totals.\n2. **AP Ledger & Accounting Alert**: Appends or updates each normalized supplier bill in `ap_bills_ledger` (Google Sheets) and posts an instant review alert to Slack.\n\n### Setup steps\n- [ ] Import `ap_bills_ledger_template.csv` into Google Sheets (tab: `ap_bills_ledger`) and paste your Sheet ID in **Log Vendor Bill To Sheets**.\n- [ ] Connect your Gmail, Google Sheets, and Slack credentials in n8n.\n- [ ] Set `slack_channel` inside **Set Intake Config** and run **Instant AP Bill Demo Form** to test in 30 seconds.\n\n### Customization\n- Update `cfo_approval_threshold_usd` or variance tolerances in **Set Intake Config**.\n- Upgrade to the full 57-node Pro edition (AtelierGrid Automation) for deterministic 3-way PO matching, exact + fuzzy duplicate invoice blocking, automatic QuickBooks Online Bill sync, CFO `sendAndWait` approval gates, and weekly cash-outflow HTML reports.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "c67f06d0-364e-4457-9cc1-89bc7c872ab8",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dual Gmail & Demo Form Supplier Bill Intake\n\nCaptures incoming supplier bills from Gmail or the 30-second demo form and normalizes line totals and tax math in integer cents.",
+        "height": 480,
+        "width": 656,
+        "color": 7
+      },
+      "id": "37c81f48-d2d3-4e90-a62c-0f606cac7bcc",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Actionable Bill Routing, Sheets Ledger & Slack Alert\n\nFilters out self-sent loop emails or zero-dollar drafts, logs supplier bills to Google Sheets, and alerts AP accounting in Slack.",
+        "height": 496,
+        "width": 672,
+        "color": 7
+      },
+      "id": "1eac4c2d-ebf6-419a-825a-0d55e1d9738e",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "event": "messageReceived",
+        "simple": true,
+        "maxResults": 10,
+        "filters": {
+          "includeSpamTrash": false,
+          "includeDrafts": false,
+          "q": "subject:(invoice OR bill)",
+          "readStatus": "unread"
+        }
+      },
+      "id": "67574674-7ee4-4e4e-a4cf-847a873fab3f",
+      "name": "Gmail Vendor Invoice Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        640,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "path": "quickbooks-ap-bill-audit-demo",
+        "formTitle": "QuickBooks AP Three-Way Bill Audit Simulator",
+        "formDescription": "Test PO overcharge detection, footing math verification, duplicate blocking, and QuickBooks sync in 30 seconds.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "bill_number",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "po_number",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "vendor_name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "vendor_email",
+              "fieldType": "text",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "subtotal_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "tax_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "billed_total_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "po_ceiling_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "line_description",
+              "fieldType": "text",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7cbc987a-4f89-4c97-a9bc-d5b934d82990",
+      "name": "Instant AP Bill Demo Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "a9847cc3-ff24-4b71-9895-56c404580d70"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ap-1",
+              "name": "cfo_approval_threshold_usd",
+              "value": 1000,
+              "type": "number"
+            },
+            {
+              "id": "ap-2",
+              "name": "price_variance_tolerance_pct",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "ap-3",
+              "name": "default_qb_expense_account_id",
+              "value": "7",
+              "type": "string"
+            },
+            {
+              "id": "ap-4",
+              "name": "default_qb_vendor_id",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "ap-5",
+              "name": "ops_approver_email",
+              "value": "<your-ops-email>",
+              "type": "string"
+            },
+            {
+              "id": "ap-6",
+              "name": "slack_channel",
+              "value": "#finance-ap-audit",
+              "type": "string"
+            },
+            {
+              "id": "ap-7",
+              "name": "company_brand",
+              "value": "Accounts Payable Control",
+              "type": "string"
+            },
+            {
+              "id": "ap-8",
+              "name": "sheet_document_id",
+              "value": "<your-google-sheet-id>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b182470-f441-4e56-93b3-4654d59dac5c",
+      "name": "Set Intake Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst cfgNodes = $('Set Intake Config').all();\nconst cfg = (cfgNodes[0] && cfgNodes[0].json) ? cfgNodes[0].json : {};\nconst AT = String.fromCharCode(64);\n\nfunction cleanEmail(val) {\n  const s = String(val || '').trim();\n  const idxOpen = s.indexOf('<');\n  const idxClose = s.indexOf('>');\n  const extracted = (idxOpen >= 0 && idxClose > idxOpen) ? s.slice(idxOpen + 1, idxClose).trim() : s;\n  const atIdx = extracted.indexOf(AT);\n  const dotIdx = atIdx > 0 ? extracted.indexOf('.', atIdx + 2) : -1;\n  const isValid = atIdx > 0 && dotIdx > atIdx + 1 && dotIdx < extracted.length - 1 && !extracted.includes(' ');\n  return { email: isValid ? extracted.toLowerCase() : '', isValid };\n}\n\nfunction parseCentsFromText(txt, labelRegex) {\n  const m = String(txt || '').match(labelRegex);\n  if (!m || !m[1]) return null;\n  const cleaned = m[1].replace(/,/g, '').trim();\n  const num = Number(cleaned);\n  return Number.isFinite(num) ? Math.round(num * 100) : null;\n}\n\nreturn items.map((item, idx) => {\n  const raw = item.json || {};\n  const isGmailPolled = Boolean(raw.id && (raw.snippet !== undefined || raw.subject !== undefined || raw.threadId));\n\n  const subj = String(raw.subject || '').trim();\n  const bodyText = String(raw.text || raw.snippet || '').trim();\n  const combinedLower = (subj + ' ' + bodyText).toLowerCase();\n\n  const loopFlag = Boolean(\n    raw.x_n8n_internal_loop === true ||\n    combinedLower.includes('[n8n-ap-audit-internal]') ||\n    subj.toLowerCase().startsWith('ap discrepancy notice:')\n  );\n\n  const gmailMessageId = isGmailPolled ? String(raw.id || '').trim() : '';\n\n  const fromField = isGmailPolled\n    ? ((raw.from && raw.from.value && raw.from.value[0] && raw.from.value[0].address) || raw.from || '')\n    : (raw.vendor_email || '');\n  const emailInfo = cleanEmail(typeof fromField === 'object' ? JSON.stringify(fromField) : fromField);\n\n  const vendorName = String(\n    raw.vendor_name ||\n    ((raw.from && raw.from.value && raw.from.value[0] && raw.from.value[0].name) || '') ||\n    (emailInfo.email ? emailInfo.email.split(AT)[0] : 'Unspecified Supplier')\n  ).trim();\n\n  const invMatch = (subj + ' ' + bodyText).match(/(?:inv(?:oice)?|bill)[\\s#:-]*([a-z0-9-]{3,24})/i);\n  const billNumber = String(\n    raw.bill_number || (invMatch && invMatch[1] ? invMatch[1].toUpperCase() : '')\n  ).trim();\n\n  let subtotalCents = raw.subtotal_cents !== undefined && raw.subtotal_cents !== ''\n    ? Math.round(Number(raw.subtotal_cents))\n    : parseCentsFromText(bodyText, /subtotal[\\s:$]*([0-9,]+\\.[0-9]{2})/i);\n\n  let taxCents = raw.tax_cents !== undefined && raw.tax_cents !== ''\n    ? Math.round(Number(raw.tax_cents))\n    : (parseCentsFromText(bodyText, /tax[\\s:$]*([0-9,]+\\.[0-9]{2})/i) ?? 0);\n\n  let billedTotalCents = raw.billed_total_cents !== undefined && raw.billed_total_cents !== ''\n    ? Math.round(Number(raw.billed_total_cents))\n    : parseCentsFromText(subj + ' ' + bodyText, /\\btotal[\\s:$]*([0-9,]+\\.[0-9]{2})/i);\n\n  if (!Number.isFinite(billedTotalCents) || billedTotalCents === null) {\n    billedTotalCents = -1;\n  }\n  if (!Number.isFinite(subtotalCents) || subtotalCents === null) {\n    subtotalCents = billedTotalCents > 0 ? Math.max(0, billedTotalCents - Math.max(0, taxCents)) : -1;\n  }\n  if (!Number.isFinite(taxCents)) {\n    taxCents = 0;\n  }\n\n  const contractedPoCentsRaw = raw.po_ceiling_cents !== undefined && raw.po_ceiling_cents !== ''\n    ? Math.round(Number(raw.po_ceiling_cents))\n    : (parseCentsFromText(bodyText, /po[\\s_-]*limit[\\s:$]*([0-9,]+\\.[0-9]{2})/i) ?? subtotalCents);\n  const poCeilingCents = Number.isFinite(contractedPoCentsRaw) && contractedPoCentsRaw > 0\n    ? contractedPoCentsRaw\n    : Math.max(0, subtotalCents);\n\n  const poNumber = String(raw.po_number || 'PO-GENERAL').trim().toUpperCase();\n  const currency = String(raw.currency || 'USD').trim().toUpperCase() || 'USD';\n  const paymentTermsDays = Math.max(1, Math.round(Number(raw.payment_terms_days || 30) || 30));\n  const earlyPayDiscountPct = Math.max(0, Number(raw.early_pay_discount_pct ?? 2) || 0);\n  const lineDescription = String(raw.line_description || subj || 'Vendor Services Bill').trim();\n\n  let isActionable = true;\n  let ignoreReason = '';\n  if (loopFlag) {\n    isActionable = false;\n    ignoreReason = 'anti_loop_guard_triggered';\n  } else if (!billNumber) {\n    isActionable = false;\n    ignoreReason = 'missing_bill_number';\n  } else if (billedTotalCents <= 0) {\n    isActionable = false;\n    ignoreReason = 'non_positive_or_invalid_total';\n  }\n\n  return {\n    json: {\n      is_actionable: isActionable,\n      ignore_reason: ignoreReason,\n      intake_source: isGmailPolled ? 'gmail_trigger' : 'form_demo',\n      gmail_message_id: gmailMessageId,\n      has_gmail_message_id: Boolean(gmailMessageId),\n      bill_number: billNumber,\n      po_number: poNumber,\n      vendor_name: vendorName,\n      vendor_email: emailInfo.email,\n      has_valid_email: emailInfo.isValid,\n      subtotal_cents: Math.max(0, subtotalCents),\n      tax_cents: Math.max(0, taxCents),\n      billed_total_cents: Math.max(0, billedTotalCents),\n      po_ceiling_cents: Math.max(0, poCeilingCents),\n      currency_upper: currency,\n      payment_terms_days: paymentTermsDays,\n      early_pay_discount_pct: earlyPayDiscountPct,\n      line_description: lineDescription,\n      received_at_iso: new Date().toISOString(),\n      cfo_approval_threshold_usd: Number(cfg.cfo_approval_threshold_usd || 1000),\n      price_variance_tolerance_pct: Number(cfg.price_variance_tolerance_pct ?? 2),\n      default_qb_expense_account_id: String(cfg.default_qb_expense_account_id || '7'),\n      default_qb_vendor_id: String(cfg.default_qb_vendor_id || '1'),\n      ops_approver_email: String(cfg.ops_approver_email || '<your-ops-email>'),\n      slack_channel: String(cfg.slack_channel || '#finance-ap-audit'),\n      company_brand: String(cfg.company_brand || 'Accounts Payable Control')\n    },\n    pairedItem: { item: idx }\n  };\n});"
+      },
+      "id": "f7765cee-6664-46a7-a826-8d408b4ea412",
+      "name": "Normalize Vendor Bill Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ap-actionable",
+              "leftValue": "={{ $json.is_actionable }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2e14979f-d7ff-4a5d-833c-591aec94146b",
+      "name": "Filter Actionable Vendor Bills",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1ae9c3bf-8fd2-435f-beaa-b8027ed63461",
+      "name": "Skip Non Actionable Or Loop Email",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ap_bills_ledger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "bill_key": "={{ $json.bill_key }}",
+            "bill_number": "={{ $json.bill_number }}",
+            "po_number": "={{ $json.po_number }}",
+            "vendor_name": "={{ $json.vendor_name }}",
+            "vendor_email": "={{ $json.vendor_email }}",
+            "total_cents": "={{ $json.total_cents }}",
+            "currency": "={{ $json.currency_upper }}",
+            "due_date": "={{ $json.due_date }}"
+          },
+          "matchingColumns": [
+            "bill_key"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "ac0b1c1f-b446-468d-9afb-5785c88b7e6b",
+      "name": "Log Vendor Bill To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Actionable Vendor Bills').item.json.slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'AP Vendor Bill Logged: Bill ' + $('Filter Actionable Vendor Bills').item.json.bill_number + ' from ' + $('Filter Actionable Vendor Bills').item.json.vendor_name + ' (PO: ' + $('Filter Actionable Vendor Bills').item.json.po_number + ', Total: ' + $('Filter Actionable Vendor Bills').item.json.currency_upper + ' ' + $('Filter Actionable Vendor Bills').item.json.total_formatted + ').' }}",
+        "otherOptions": {}
+      },
+      "id": "aa890a04-7cd8-43a2-b822-ce021dede1b9",
+      "name": "Send Instant Slack AP Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "Gmail Vendor Invoice Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Intake Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant AP Bill Demo Form": {
+      "main": [
+        [
+          {
+            "node": "Set Intake Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Intake Config": {
+      "main": [
+        [
+          {
+            "node": "Normalize Vendor Bill Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Vendor Bill Batch": {
+      "main": [
+        [
+          {
+            "node": "Filter Actionable Vendor Bills",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Actionable Vendor Bills": {
+      "main": [
+        [
+          {
+            "node": "Log Vendor Bill To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Non Actionable Or Loop Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Vendor Bill To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Slack AP Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,2 @@
+bill_key,bill_number,po_number,vendor_name,vendor_email,qb_vendor_id,subtotal_cents,tax_cents,billed_total_cents,billed_total_usd,po_ceiling_cents,overcharge_cents,audit_flags_csv,status,currency_upper,received_at_iso,due_at_iso,last_alert_stage
+apex_cloud_hosting::INV-4010,INV-4010,PO-8801,Apex Cloud Hosting,ap@example-vendor.test,12,145000,0,145000,1450.00,120000,25000,"po_rate_overcharge,above_cfo_limit",discrepancy_hold,USD,,,STAGE_0_LOGGED

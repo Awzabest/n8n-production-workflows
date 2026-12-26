@@ -1,0 +1,2 @@
+invoice_id,invoice_number,customer_id,customer_name,customer_email,amount_cents,amount_usd,currency_upper,decline_code,decline_category,attempt_count,customer_tier,status,failed_at_iso,next_retry_iso,last_alert_stage
+in_sample_vip_001,INV-1001,cus_sample_001,Northstar Cloud Systems,billing@example-client.test,85000,850.00,USD,insufficient_funds,soft_decline,1,VIP,open,,,STAGE_0_GRACE

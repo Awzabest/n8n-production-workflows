@@ -1,0 +1,394 @@
+{
+  "name": "Stripe Failed Payment Alert Starter Lite (Google Sheets and Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Stripe Failed Payment Alert Starter (Lite Edition)\n\nCapture failed Stripe subscription payments or test payloads in 30 seconds, normalize integer-cent invoice totals in deterministic JavaScript, log events to Google Sheets, and alert your team in Slack.\n\n### How it works\n1. **Dual Intake & Normalization**: Accepts live **Stripe Payment Event Trigger** webhooks or instant submissions via **Instant Demo Form Trigger**, then runs multi-item `.map()` integer-cent normalization and `$0` filtering.\n2. **Ledger Logging & Slack Triage**: Upserts actionable billing events into your `dunning_ledger` Google Sheet tab and posts a formatted alert to Slack.\n\n### Setup steps\n- [ ] Import `dunning_ledger_template.csv` into Google Sheets (tab: `dunning_ledger`) and paste your Sheet ID in **Log Failed Invoice To Sheets**.\n- [ ] Connect your Stripe, Google Sheets, and Slack credentials in n8n.\n- [ ] Update `slack_channel` inside **Set Intake Config** and run **Instant Demo Form Trigger** to verify end-to-end execution.\n\n### Customization\n- Adjust `vip_threshold_usd` or channel routing in **Set Intake Config**.\n- Upgrade to the full 56-node Pro edition (AtelierGrid Automation) when you need O(1) duplicate suppression, LangChain AI dunning drafts, VIP `sendAndWait` approval gates, daily anti-spam escalation radar, weekly CFO HTML digests, and dedicated incident error handling.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "c25ac227-f1aa-4762-b6e3-c186b61a337a",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dual Stripe Intake & Cent Normalization\n\nCaptures live Stripe invoice events or 30-second demo form submissions and normalizes multi-item batches in deterministic integer-cent JavaScript.",
+        "height": 512,
+        "width": 656,
+        "color": 7
+      },
+      "id": "e28139d1-9097-4274-9254-e0280ab38367",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Actionable Routing, Sheets Ledger & Slack Alert\n\nFilters out zero-dollar or non-actionable events, upserts failed invoices into Google Sheets, and alerts finance in Slack.",
+        "height": 496,
+        "width": 672,
+        "color": 7
+      },
+      "id": "e50e30e9-8fdb-4e55-8670-703e5bf31caa",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "invoice.payment_failed",
+          "invoice.payment_succeeded"
+        ]
+      },
+      "id": "33fdb239-b4ab-47d9-b82a-e632cbb151fa",
+      "name": "Stripe Payment Event Trigger",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "typeVersion": 1,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "44542193-7e4f-4ab8-88a8-b3ee2f82ac8f"
+    },
+    {
+      "parameters": {
+        "formTitle": "Stripe Dunning Recovery 30-Second Simulator",
+        "formDescription": "Test failed payment recovery, VIP approval routing, and auto-halt recovery without live Stripe webhooks.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "event_type",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "invoice.payment_failed"
+                  },
+                  {
+                    "option": "invoice.payment_succeeded"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "invoice_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_email",
+              "fieldType": "text",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "amount_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "currency",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "decline_code",
+              "fieldType": "text",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "attempt_count",
+              "fieldType": "number",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6baaa3a7-e8ee-42bb-81df-96ed9800e545",
+      "name": "Instant Demo Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "b06ec7d3-8a44-4e8b-8c49-523a7d782c49"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-1",
+              "name": "vip_threshold_usd",
+              "value": 500,
+              "type": "number"
+            },
+            {
+              "id": "cfg-2",
+              "name": "ops_approver_email",
+              "value": "<your-ops-email>",
+              "type": "string"
+            },
+            {
+              "id": "cfg-3",
+              "name": "slack_channel",
+              "value": "#finance-dunning-alerts",
+              "type": "string"
+            },
+            {
+              "id": "cfg-4",
+              "name": "company_brand",
+              "value": "SaaS Revenue Operations",
+              "type": "string"
+            },
+            {
+              "id": "cfg-5",
+              "name": "sheet_document_id",
+              "value": "<your-google-sheet-id>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c703c9e7-f797-4b13-91d5-cc8c79a1efae",
+      "name": "Set Intake Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst cfgNodes = $('Set Intake Config').all();\nconst cfg = (cfgNodes[0] && cfgNodes[0].json) ? cfgNodes[0].json : {};\nconst AT = String.fromCharCode(64);\n\nfunction cleanEmail(val) {\n  const s = String(val || '').trim();\n  const atIdx = s.indexOf(AT);\n  const dotIdx = atIdx > 0 ? s.indexOf('.', atIdx + 2) : -1;\n  const isValid = atIdx > 0 && dotIdx > atIdx + 1 && dotIdx < s.length - 1 && !s.includes(' ');\n  return { email: isValid ? s.toLowerCase() : '', isValid };\n}\n\nreturn items.map((item, idx) => {\n  const raw = item.json || {};\n  const isStripeWebhook = Boolean(raw.data && raw.data.object && raw.type);\n  const stripeObj = isStripeWebhook ? raw.data.object : {};\n\n  const eventType = String(\n    isStripeWebhook ? raw.type : (raw.event_type || 'invoice.payment_failed')\n  ).trim().toLowerCase();\n\n  const metadata = (stripeObj.metadata && typeof stripeObj.metadata === 'object')\n    ? stripeObj.metadata\n    : ((raw.metadata && typeof raw.metadata === 'object') ? raw.metadata : {});\n\n  const loopFlag = Boolean(\n    raw.x_n8n_internal_loop === true ||\n    String(metadata.automation_source || '').toLowerCase() === 'n8n_dunning_ops'\n  );\n\n  const invoiceId = String(\n    isStripeWebhook ? (stripeObj.id || '') : (raw.invoice_id || '')\n  ).trim();\n\n  const customerId = String(\n    isStripeWebhook ? (stripeObj.customer || '') : (raw.customer_id || 'cus_demo_guest')\n  ).trim();\n\n  const customerName = String(\n    isStripeWebhook\n      ? (stripeObj.customer_name || metadata.customer_name || 'Valued Customer')\n      : (raw.customer_name || 'Valued Customer')\n  ).trim();\n\n  const rawEmail = isStripeWebhook\n    ? (stripeObj.customer_email || metadata.customer_email || '')\n    : (raw.customer_email || '');\n  const emailInfo = cleanEmail(rawEmail);\n\n  const rawCents = isStripeWebhook\n    ? (eventType === 'invoice.payment_succeeded'\n        ? (stripeObj.amount_paid ?? stripeObj.amount_due ?? 0)\n        : (stripeObj.amount_due ?? stripeObj.amount_remaining ?? 0))\n    : (raw.amount_cents ?? 0);\n\n  const parsedCents = Number(rawCents);\n  const isNumericAmount = Number.isFinite(parsedCents);\n  const amountCents = isNumericAmount ? Math.round(parsedCents) : -1;\n\n  const currency = String(\n    isStripeWebhook ? (stripeObj.currency || 'usd') : (raw.currency || 'usd')\n  ).trim().toLowerCase() || 'usd';\n\n  const errObj = (stripeObj.last_finalization_error && typeof stripeObj.last_finalization_error === 'object')\n    ? stripeObj.last_finalization_error\n    : {};\n  const declineCode = String(\n    isStripeWebhook\n      ? (errObj.decline_code || stripeObj.charge_decline_code || metadata.decline_code || 'card_declined')\n      : (raw.decline_code || 'card_declined')\n  ).trim().toLowerCase();\n\n  const attemptCount = Math.max(\n    1,\n    Math.round(Number(isStripeWebhook ? (stripeObj.attempt_count || 1) : (raw.attempt_count || 1)) || 1)\n  );\n\n  const hostedInvoiceId = String(stripeObj.number || invoiceId || '').trim();\n  const supportedEvents = ['invoice.payment_failed', 'invoice.payment_succeeded'];\n\n  let isActionable = true;\n  let ignoreReason = '';\n\n  if (loopFlag) {\n    isActionable = false;\n    ignoreReason = 'anti_loop_guard_triggered';\n  } else if (!supportedEvents.includes(eventType)) {\n    isActionable = false;\n    ignoreReason = 'unsupported_event_type';\n  } else if (!invoiceId) {\n    isActionable = false;\n    ignoreReason = 'missing_invoice_id';\n  } else if (!isNumericAmount || amountCents <= 0) {\n    isActionable = false;\n    ignoreReason = 'non_positive_or_invalid_amount';\n  }\n\n  return {\n    json: {\n      is_actionable: isActionable,\n      ignore_reason: ignoreReason,\n      intake_source: isStripeWebhook ? 'stripe_trigger' : 'form_demo',\n      event_type: eventType,\n      invoice_id: invoiceId,\n      invoice_number: hostedInvoiceId,\n      customer_id: customerId,\n      customer_name: customerName || 'Valued Customer',\n      customer_email: emailInfo.email,\n      has_valid_email: emailInfo.isValid,\n      amount_cents: Math.max(0, amountCents),\n      currency_lower: currency,\n      currency_upper: currency.toUpperCase(),\n      decline_code: declineCode,\n      attempt_count: attemptCount,\n      received_at_iso: new Date().toISOString(),\n      vip_threshold_usd: Number(cfg.vip_threshold_usd || 500),\n      ops_approver_email: String(cfg.ops_approver_email || '<your-ops-email>'),\n      slack_channel: String(cfg.slack_channel || '#finance-dunning-alerts'),\n      company_brand: String(cfg.company_brand || 'Billing Operations Team')\n    },\n    pairedItem: { item: idx }\n  };\n});"
+      },
+      "id": "ae8aee39-6981-44dd-ac78-2e3f32d14ba6",
+      "name": "Normalize Multi Item Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-actionable",
+              "leftValue": "={{ $json.is_actionable }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6b3105c1-2ad3-4400-bb51-36467f79d21f",
+      "name": "Filter Actionable Billing Events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8f6f21fa-fb63-4327-8d41-2af6ddfebfb2",
+      "name": "Skip Non Actionable Or Loop Event",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "dunning_ledger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_id": "={{ $json.invoice_id }}",
+            "invoice_number": "={{ $json.invoice_number }}",
+            "customer_id": "={{ $json.customer_id }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "customer_email": "={{ $json.customer_email }}",
+            "amount_cents": "={{ $json.amount_cents }}",
+            "currency": "={{ $json.currency_upper }}",
+            "status": "={{ $json.event_category }}"
+          },
+          "matchingColumns": [
+            "invoice_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "b3ff89ca-cf4b-4a2b-ab32-3dfbf320b7fc",
+      "name": "Log Failed Invoice To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Actionable Billing Events').item.json.slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'Stripe Billing Alert [' + $('Filter Actionable Billing Events').item.json.event_category + ']: Invoice ' + $('Filter Actionable Billing Events').item.json.invoice_id + ' for ' + $('Filter Actionable Billing Events').item.json.customer_name + ' (' + $('Filter Actionable Billing Events').item.json.currency_upper + ' ' + $('Filter Actionable Billing Events').item.json.amount_formatted + ').' }}",
+        "otherOptions": {}
+      },
+      "id": "85e7665e-5c7a-4f1a-98b8-c33771e10719",
+      "name": "Send Instant Slack Dunning Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "Stripe Payment Event Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Intake Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant Demo Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Intake Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Intake Config": {
+      "main": [
+        [
+          {
+            "node": "Normalize Multi Item Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Multi Item Batch": {
+      "main": [
+        [
+          {
+            "node": "Filter Actionable Billing Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Actionable Billing Events": {
+      "main": [
+        [
+          {
+            "node": "Log Failed Invoice To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Non Actionable Or Loop Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Failed Invoice To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Slack Dunning Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

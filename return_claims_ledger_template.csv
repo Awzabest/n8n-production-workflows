@@ -1,0 +1,2 @@
+claim_id,order_id,order_number,customer_id,customer_name,customer_email,refund_amount_cents,refund_amount_usd,currency_upper,reason_code,fulfillment_status,risk_score,risk_tier,triage_decision,status,created_at_iso,last_alert_stage
+rfnd_sample_1001,5891001,#1042,cust_7701,Jordan Mercer,shopper@example-store.test,22000,220.00,USD,serial_size_return,fulfilled,75,HIGH_RISK,HOLD_FOR_HUMAN_REVIEW,pending_human_review,,STAGE_0_LOGGED
