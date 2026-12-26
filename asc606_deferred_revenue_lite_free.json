@@ -1,0 +1,419 @@
+{
+  "name": "ASC 606 SaaS Deferred Revenue Schedule Starter Lite (Stripe, Sheets and Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ASC 606 SaaS Deferred Revenue Schedule Starter (Lite Edition)\n\nCapture annual or multi-month Stripe subscription invoices (or test contracts in 30 seconds), exclude third-party sales tax/VAT per ASC 606-10-32-2A, compute an exact UTC daily-prorated monthly recognition schedule with zero cent drift, log the summary to Google Sheets, and alert FinOps in Slack.\n\n### How it works\n1. **Dual Stripe & Simulator Intake**: Accepts live **Stripe Revenue Lifecycle Trigger** events or instant test contracts via **Instant ASC 606 Contract Simulator**, then computes integer-cent daily pro-rata tranches with tail-tranche residual reconciliation.\n2. **Actionable Routing & FinOps Alert**: Skips zero-dollar or internal loop events, upserts the contract recognition summary into `asc606_deferred_ledger` (Google Sheets), and posts a zero-drift verification alert to Slack.\n\n### Setup steps\n- [ ] Import `asc606_deferred_ledger_template.csv` into Google Sheets (tab: `asc606_deferred_ledger`) and paste your Sheet ID in **Log ASC 606 Schedule Summary To Sheets**.\n- [ ] Connect your Stripe, Google Sheets, and Slack credentials in n8n.\n- [ ] Update `finance_slack_channel` inside **Set ASC 606 Accounting Policy** and run **Instant ASC 606 Contract Simulator** to verify in 30 seconds.\n\n### Customization\n- Adjust QuickBooks account mappings or Slack routing in **Set ASC 606 Accounting Policy**.\n- Upgrade to the full 50-node Enterprise Pro edition (AtelierGrid Automation) for PostgreSQL double-entry subledger storage, expanded Stripe invoice line fetching, 7-node multi-tool AI Financial Controller auditing, CFO `sendAndWait` approval gates, live QuickBooks Online `JournalEntry` REST v3 posting, daily deferred waterfall drift audits, and secret-redacted FinOps DLQ handling.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "0c586768-93ac-4459-a193-cbe31550bd0f",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dual Stripe Intake & ASC 606 Pro-Rata Engine\n\nCaptures Stripe subscription events or 30-second simulator payloads, excludes sales tax per ASC 606-10-32-2A, and computes exact integer-cent monthly tranches.",
+        "height": 512,
+        "width": 672,
+        "color": 7
+      },
+      "id": "2ba54985-7618-48f7-ab38-3a3844162842",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Contract Routing, Sheets Subledger & Slack Alert\n\nFilters out non-actionable or loop events, upserts verified deferred revenue summaries into Google Sheets, and notifies FinOps in Slack.",
+        "height": 496,
+        "width": 672,
+        "color": 7
+      },
+      "id": "a91eb044-d45c-4468-b97f-054e8391a692",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "invoice.paid",
+          "credit_note.created",
+          "charge.refunded"
+        ]
+      },
+      "id": "076c128d-c3c4-4de6-9a25-0c68695aa4ea",
+      "name": "Stripe Revenue Lifecycle Trigger",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "typeVersion": 1,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "e40ef0e0-60b0-412c-8aef-cada7a001dd9"
+    },
+    {
+      "parameters": {
+        "path": "asc606-deferred-revenue-simulator",
+        "formTitle": "ASC 606 SaaS Contract & Proration Simulator",
+        "formDescription": "Simulate multi-month Stripe annual subscriptions, single-period invoices, or credit-note reversals with exact integer-cent amortization.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "event_type",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "invoice.paid"
+                  },
+                  {
+                    "option": "credit_note.created"
+                  },
+                  {
+                    "option": "charge.refunded"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "invoice_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "subscription_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_email",
+              "fieldType": "text",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "gross_amount_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "tax_amount_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "service_start_date",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "service_end_date",
+              "fieldType": "text",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e33238ed-07e1-4b82-8651-ba76d99c4738",
+      "name": "Instant ASC 606 Contract Simulator",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "071e6a66-a04b-4faf-b161-443fc4432fc2"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pol-1",
+              "name": "qbo_realm_id",
+              "value": "<your-quickbooks-company-realm-id>",
+              "type": "string"
+            },
+            {
+              "id": "pol-2",
+              "name": "qbo_deferred_liability_account_id",
+              "value": "68",
+              "type": "string"
+            },
+            {
+              "id": "pol-3",
+              "name": "qbo_deferred_liability_account_name",
+              "value": "Deferred Subscription Revenue",
+              "type": "string"
+            },
+            {
+              "id": "pol-4",
+              "name": "qbo_recognized_revenue_account_id",
+              "value": "45",
+              "type": "string"
+            },
+            {
+              "id": "pol-5",
+              "name": "qbo_recognized_revenue_account_name",
+              "value": "Recognized SaaS Subscription Revenue",
+              "type": "string"
+            },
+            {
+              "id": "pol-6",
+              "name": "materiality_cfo_gate_usd",
+              "value": 1000,
+              "type": "number"
+            },
+            {
+              "id": "pol-7",
+              "name": "ops_cfo_email",
+              "value": "<your-cfo-approver-email>",
+              "type": "string"
+            },
+            {
+              "id": "pol-8",
+              "name": "finance_slack_channel",
+              "value": "#finops-revenue-recognition",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "153bb6d1-fade-4ae2-9f26-2fc7ebcbdd33",
+      "name": "Set ASC 606 Accounting Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst policyNodes = $('Set ASC 606 Accounting Policy').all();\nconst policy = (policyNodes[0] && policyNodes[0].json) ? policyNodes[0].json : {};\n\nlet triggerEvents = [];\ntry {\n  triggerEvents = $('Stripe Revenue Lifecycle Trigger').all();\n} catch (e) {\n  triggerEvents = [];\n}\nif (!triggerEvents.length) {\n  try {\n    triggerEvents = $('Instant ASC 606 Contract Simulator').all();\n  } catch (e) {\n    triggerEvents = [];\n  }\n}\n\nfunction toUtcMidnightMs(epochSecOrIso) {\n  const d = typeof epochSecOrIso === 'number'\n    ? new Date(epochSecOrIso * 1000)\n    : new Date(String(epochSecOrIso));\n  if (Number.isNaN(d.getTime())) return NaN;\n  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());\n}\n\nfunction formatDateUtc(ms) {\n  return new Date(ms).toISOString().slice(0, 10);\n}\n\nfunction formatMonthUtc(ms) {\n  return new Date(ms).toISOString().slice(0, 7);\n}\n\nfunction nextMonthStartUtc(ms) {\n  const d = new Date(ms);\n  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);\n}\n\nfunction centsToFixed(cents) {\n  const abs = Math.abs(Math.round(cents));\n  const sign = cents < 0 ? '-' : '';\n  const whole = Math.floor(abs / 100);\n  const rem = abs % 100;\n  return sign + String(whole) + '.' + String(rem).padStart(2, '0');\n}\n\nconst DAY_MS = 86400000;\n\nreturn items.map((item, idx) => {\n  const httpPayload = item.json || {};\n  const trigRaw = (triggerEvents[idx] && triggerEvents[idx].json)\n    ? triggerEvents[idx].json\n    : ((triggerEvents[0] && triggerEvents[0].json) ? triggerEvents[0].json : httpPayload);\n\n  const isStripeWebhook = Boolean(trigRaw.type && trigRaw.data && trigRaw.data.object);\n  const stripeEventObj = isStripeWebhook ? trigRaw.data.object : {};\n  const expandedInv = (httpPayload.id && httpPayload.object === 'invoice') ? httpPayload : stripeEventObj;\n\n  const eventType = String(\n    isStripeWebhook ? trigRaw.type : (trigRaw.event_type || 'invoice.paid')\n  ).trim().toLowerCase();\n\n  const metadata = (expandedInv.metadata && typeof expandedInv.metadata === 'object')\n    ? expandedInv.metadata\n    : ((trigRaw.metadata && typeof trigRaw.metadata === 'object') ? trigRaw.metadata : {});\n\n  const isInternalLoop = Boolean(\n    trigRaw.x_asc606_internal === true ||\n    String(metadata.asc606_processed || '').toLowerCase() === 'true'\n  );\n\n  const invoiceId = String(\n    expandedInv.id || stripeEventObj.invoice || stripeEventObj.id || trigRaw.invoice_id || ''\n  ).trim();\n\n  const subscriptionId = String(\n    expandedInv.subscription || stripeEventObj.subscription || trigRaw.subscription_id || ('sub_standalone_' + invoiceId)\n  ).trim();\n\n  const customerId = String(\n    expandedInv.customer || stripeEventObj.customer || trigRaw.customer_id || 'cus_enterprise'\n  ).trim();\n\n  const customerName = String(\n    expandedInv.customer_name || metadata.customer_name || trigRaw.customer_name || 'Enterprise SaaS Customer'\n  ).trim();\n\n  const customerEmail = String(\n    expandedInv.customer_email || metadata.customer_email || trigRaw.customer_email || ''\n  ).trim().toLowerCase();\n\n  const currency = String(\n    expandedInv.currency || stripeEventObj.currency || trigRaw.currency || 'usd'\n  ).trim().toUpperCase();\n\n  // Extract gross, excluded sales tax/VAT, discounts, and ASC 606 net transaction price in integer cents\n  let grossCents = 0;\n  let taxCents = 0;\n  let discountCents = 0;\n\n  if (eventType === 'credit_note.created' || eventType === 'charge.refunded') {\n    grossCents = Math.round(Number(\n      stripeEventObj.amount || stripeEventObj.amount_refunded || trigRaw.gross_amount_cents || 0\n    ));\n    taxCents = Math.round(Number(\n      stripeEventObj.tax || trigRaw.tax_amount_cents || 0\n    ));\n    discountCents = 0;\n  } else if (isStripeWebhook || (httpPayload.id && httpPayload.object === 'invoice')) {\n    grossCents = Math.round(Number(expandedInv.total ?? expandedInv.amount_paid ?? 0));\n    taxCents = Math.round(Number(expandedInv.tax ?? 0));\n    if (Array.isArray(expandedInv.total_discount_amounts)) {\n      discountCents = expandedInv.total_discount_amounts.reduce(\n        (acc, d) => acc + Math.round(Number((d && d.amount) || 0)),\n        0\n      );\n    }\n  } else {\n    grossCents = Math.round(Number(trigRaw.gross_amount_cents || 0));\n    taxCents = Math.round(Number(trigRaw.tax_amount_cents || 0));\n    discountCents = Math.round(Number(trigRaw.discount_amount_cents || 0));\n  }\n\n  grossCents = Math.max(0, grossCents);\n  taxCents = Math.max(0, Math.min(grossCents, taxCents));\n  discountCents = Math.max(0, discountCents);\n\n  // ASC 606-10-32-2A: Transaction price excludes taxes collected on behalf of third parties\n  const netRecognisableCents = Math.max(0, grossCents - taxCents);\n\n  // Determine service performance period [startMs, endMs) from expanded Stripe invoice lines or form inputs\n  let startMs = NaN;\n  let endMs = NaN;\n  let performanceObligationDesc = String(trigRaw.plan_description || 'SaaS Platform Enterprise Subscription').trim();\n\n  const lineItems = (expandedInv.lines && Array.isArray(expandedInv.lines.data)) ? expandedInv.lines.data : [];\n  if (lineItems.length > 0) {\n    for (const ln of lineItems) {\n      if (ln && ln.period) {\n        const s = toUtcMidnightMs(ln.period.start);\n        const e = toUtcMidnightMs(ln.period.end);\n        if (!Number.isNaN(s) && (Number.isNaN(startMs) || s < startMs)) startMs = s;\n        if (!Number.isNaN(e) && (Number.isNaN(endMs) || e > endMs)) endMs = e;\n      }\n      if (ln && ln.description) {\n        performanceObligationDesc = String(ln.description).trim();\n      }\n    }\n  }\n\n  if (Number.isNaN(startMs)) {\n    startMs = toUtcMidnightMs(trigRaw.service_start_date || new Date().toISOString().slice(0, 10));\n  }\n  if (Number.isNaN(endMs)) {\n    endMs = toUtcMidnightMs(trigRaw.service_end_date || formatDateUtc(startMs + 365 * DAY_MS));\n  }\n  if (endMs <= startMs) {\n    endMs = startMs + DAY_MS;\n  }\n\n  const totalServiceDays = Math.max(1, Math.round((endMs - startMs) / DAY_MS));\n  const startMonth = formatMonthUtc(startMs);\n  const lastActiveDayMs = endMs - DAY_MS;\n  const endMonth = formatMonthUtc(lastActiveDayMs);\n\n  // Route classification\n  let routeClass = 'DEFERRED_SCHEDULE';\n  let skipReason = '';\n\n  if (isInternalLoop) {\n    routeClass = 'NON_ACTIONABLE';\n    skipReason = 'internal_loop_guard';\n  } else if (!invoiceId || netRecognisableCents <= 0) {\n    routeClass = 'NON_ACTIONABLE';\n    skipReason = !invoiceId ? 'missing_invoice_id' : 'zero_net_transaction_price';\n  } else if (eventType === 'credit_note.created' || eventType === 'charge.refunded') {\n    routeClass = 'CONTRA_REVENUE_REVERSAL';\n  } else if (startMonth === endMonth && totalServiceDays <= 31) {\n    routeClass = 'IMMEDIATE_SINGLE_PERIOD';\n  }\n\n  // Build exact daily-prorated monthly recognition schedule (ASC 606 ratable time-elapsed method)\n  const tranches = [];\n  if (routeClass === 'DEFERRED_SCHEDULE' || routeClass === 'IMMEDIATE_SINGLE_PERIOD') {\n    const rawSlices = [];\n    let cursorMs = startMs;\n    while (cursorMs < endMs) {\n      const monthBoundaryMs = nextMonthStartUtc(cursorMs);\n      const sliceEndMs = Math.min(endMs, monthBoundaryMs);\n      const sliceDays = Math.max(1, Math.round((sliceEndMs - cursorMs) / DAY_MS));\n      rawSlices.push({\n        period_month: formatMonthUtc(cursorMs),\n        slice_start_date: formatDateUtc(cursorMs),\n        slice_end_date: formatDateUtc(sliceEndMs - DAY_MS),\n        active_days: sliceDays\n      });\n      cursorMs = sliceEndMs;\n    }\n\n    let allocatedCents = 0;\n    for (let i = 0; i < rawSlices.length; i++) {\n      const sl = rawSlices[i];\n      const isLast = (i === rawSlices.length - 1);\n      const trancheCents = isLast\n        ? (netRecognisableCents - allocatedCents)\n        : Math.floor((netRecognisableCents * sl.active_days) / totalServiceDays);\n      allocatedCents += trancheCents;\n\n      tranches.push({\n        contract_id: invoiceId,\n        stripe_subscription_id: subscriptionId,\n        customer_name: customerName,\n        currency_code: currency,\n        tranche_index: i + 1,\n        total_tranches: rawSlices.length,\n        period_month: sl.period_month,\n        slice_start_date: sl.slice_start_date,\n        slice_end_date: sl.slice_end_date,\n        active_days: sl.active_days,\n        total_service_days: totalServiceDays,\n        scheduled_cents: trancheCents,\n        scheduled_amount_formatted: centsToFixed(trancheCents),\n        tranche_status: 'PENDING',\n        je_idempotency_key: 'ASC606-' + invoiceId + '-' + sl.period_month\n      });\n    }\n  }\n\n  const sumTranchesCents = tranches.reduce((acc, t) => acc + t.scheduled_cents, 0);\n  const invariantDiffCents = (routeClass === 'DEFERRED_SCHEDULE' || routeClass === 'IMMEDIATE_SINGLE_PERIOD')\n    ? (netRecognisableCents - sumTranchesCents)\n    : 0;\n\n  if (invariantDiffCents !== 0) {\n    throw new Error('ASC 606 integer-cent invariant violation: diff=' + invariantDiffCents);\n  }\n\n  return {\n    json: {\n      route_class: routeClass,\n      skip_reason: skipReason,\n      event_type: eventType,\n      contract_id: invoiceId,\n      stripe_invoice_id: invoiceId,\n      stripe_subscription_id: subscriptionId,\n      customer_id: customerId,\n      customer_name: customerName,\n      customer_email: customerEmail,\n      currency_code: currency,\n      performance_obligation: performanceObligationDesc,\n      gross_invoice_cents: grossCents,\n      excluded_tax_cents: taxCents,\n      discount_cents: discountCents,\n      net_recognisable_cents: netRecognisableCents,\n      net_recognisable_formatted: centsToFixed(netRecognisableCents),\n      excluded_tax_formatted: centsToFixed(taxCents),\n      service_start_date: formatDateUtc(startMs),\n      service_end_date: formatDateUtc(endMs - DAY_MS),\n      total_service_days: totalServiceDays,\n      tranche_count: tranches.length,\n      sum_tranches_cents: sumTranchesCents,\n      invariant_diff_cents: invariantDiffCents,\n      invariant_verified: invariantDiffCents === 0,\n      recognition_tranches: tranches,\n      qbo_realm_id: String(policy.qbo_realm_id || '<your-quickbooks-company-realm-id>'),\n      qbo_deferred_liability_account_id: String(policy.qbo_deferred_liability_account_id || '68'),\n      qbo_deferred_liability_account_name: String(policy.qbo_deferred_liability_account_name || 'Deferred Subscription Revenue'),\n      qbo_recognized_revenue_account_id: String(policy.qbo_recognized_revenue_account_id || '45'),\n      qbo_recognized_revenue_account_name: String(policy.qbo_recognized_revenue_account_name || 'Recognized SaaS Subscription Revenue'),\n      finance_slack_channel: String(policy.finance_slack_channel || '#finops-revenue-recognition'),\n      ops_cfo_email: String(policy.ops_cfo_email || '<your-cfo-approver-email>')\n    },\n    pairedItem: { item: idx }\n  };\n});"
+      },
+      "id": "2f349891-24d0-45ba-9754-e55b07496646",
+      "name": "Compute ASC 606 Daily Ratable Amortization",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0a791699-b38b-418b-abe7-e7ed846b33b5",
+              "leftValue": "={{ $json.route_class }}",
+              "rightValue": "NON_ACTIONABLE",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "69654151-3bc0-4a07-b039-5aa376ba6b32",
+      "name": "Filter Actionable Revenue Contracts",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4fced687-3b0e-4864-889b-2838c15641e8",
+      "name": "Skip Non Actionable Or Loop Event",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "asc606_deferred_ledger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contract_id": "={{ $json.contract_id }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "currency_code": "={{ $json.currency_code }}",
+            "gross_invoice_cents": "={{ $json.gross_invoice_cents }}",
+            "excluded_tax_cents": "={{ $json.excluded_tax_cents }}",
+            "net_recognisable_cents": "={{ $json.net_recognisable_cents }}",
+            "service_start_date": "={{ $json.service_start_date }}",
+            "service_end_date": "={{ $json.service_end_date }}",
+            "tranche_count": "={{ $json.tranche_count }}",
+            "route_class": "={{ $json.route_class }}"
+          },
+          "matchingColumns": [
+            "contract_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "626c2392-1a5e-4070-9eb5-497ec2d132b7",
+      "name": "Log ASC 606 Schedule Summary To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Actionable Revenue Contracts').first().json.finance_slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'ASC 606 Contract Scheduled [' + $('Filter Actionable Revenue Contracts').first().json.route_class + ']: ' + $('Filter Actionable Revenue Contracts').first().json.contract_id + ' for ' + $('Filter Actionable Revenue Contracts').first().json.customer_name + ' | Net Recognisable: ' + $('Filter Actionable Revenue Contracts').first().json.currency_code + ' ' + $('Filter Actionable Revenue Contracts').first().json.net_recognisable_formatted + ' across ' + $('Filter Actionable Revenue Contracts').first().json.tranche_count + ' calendar tranches (0-cent drift verified).' }}",
+        "otherOptions": {}
+      },
+      "id": "d8489323-8698-49b8-a58c-459371359e64",
+      "name": "Send Instant Slack FinOps Schedule Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "Stripe Revenue Lifecycle Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set ASC 606 Accounting Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant ASC 606 Contract Simulator": {
+      "main": [
+        [
+          {
+            "node": "Set ASC 606 Accounting Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set ASC 606 Accounting Policy": {
+      "main": [
+        [
+          {
+            "node": "Compute ASC 606 Daily Ratable Amortization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute ASC 606 Daily Ratable Amortization": {
+      "main": [
+        [
+          {
+            "node": "Filter Actionable Revenue Contracts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Actionable Revenue Contracts": {
+      "main": [
+        [
+          {
+            "node": "Log ASC 606 Schedule Summary To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Non Actionable Or Loop Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log ASC 606 Schedule Summary To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Slack FinOps Schedule Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

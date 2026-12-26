@@ -1,6 +1,6 @@
-# Production n8n 3.0 B2B Workflows & AI Agents — Stripe Dunning, Shopify Refund Shield & QuickBooks AP 3-Way Match
+# Production n8n 3.0 B2B Workflows & AI Agents — ASC 606 Revenue Recognition, Stripe Dunning, Shopify Refund Shield & QuickBooks AP 3-Way Match
 
-Production-hardened **n8n 3.0** workflow templates engineered with **100% deterministic integer-cent financial JavaScript**, **LangChain AI Agents (`v3.1`)**, **Human-in-the-Loop approval gates (`Gmail sendAndWait` + Slack)**, **anti-spam daily SLA radars**, and **XSS-safe executive HTML digests**.
+Production-hardened **n8n 3.0** workflow architectures engineered with **100% deterministic integer-cent financial JavaScript**, **PostgreSQL parameterized double-entry subledgers**, **Multi-Tool LangChain AI Agents (`v3.1` with `$fromAI()` tools)**, **Human-in-the-Loop approval gates (`Gmail sendAndWait` + Slack)**, **anti-spam daily SLA radars**, and **XSS-safe executive HTML digests**.
 
 Compatible out of the box with **Self-Hosted n8n Community Edition** (zero paid `$vars` required) and **n8n Cloud**.
 
@@ -8,9 +8,9 @@ Compatible out of the box with **Self-Hosted n8n Community Edition** (zero paid 
 
 ## Quick Download & Upgrade Links
 
-- **Free 3-in-1 Starter Pack (24 Functional Nodes — JSONs + CSVs):** Download the `.json` and `.csv` files directly from this repository below, or [Download the 1-Click Starter ZIP on Gumroad ($0+)](https://ateliergrid.gumroad.com/l/n8n-free-starter-pack)
-- **Full 3-System Enterprise Automation Bundle (168 Functional Nodes — Save $28):** [Get All 3 Pro Systems ($99)](https://ateliergrid.gumroad.com/l/n8n-enterprise-automation-bundle)
-- **Individual Full 5-Lane Pro Systems & Done-For-You Live Setup:**
+- **Free Starter Lite Workflows (JSONs + CSV/SQL Schemas):** Download any `.json` and `.csv` directly from this repository below, or [Download the 1-Click Starter ZIP on Gumroad ($0+)](https://ateliergrid.gumroad.com/l/n8n-free-starter-pack)
+- **Flagship Enterprise FinOps System — ASC 606 SaaS Deferred Revenue & QuickBooks Double-Entry Journal Engine (50 Nodes + PostgreSQL + Multi-Tool AI Controller):** [Get the Full ASC 606 Pro Bundle ($59)](https://ateliergrid.gumroad.com/l/n8n-asc606-deferred-revenue)
+- **Full 3-System Core B2B Operations Bundle (168 Functional Nodes — Save $28):** [Get All 3 Core Pro Systems ($99)](https://ateliergrid.gumroad.com/l/n8n-enterprise-automation-bundle)
   1. [Stripe Failed Payment Recovery & AI Smart Dunning Pro (56 Nodes — $39)](https://ateliergrid.gumroad.com/l/n8n-stripe-payment-recovery)
   2. [Shopify Refund Abuse & WISMO Return Triage Shield Pro (55 Nodes — $39)](https://ateliergrid.gumroad.com/l/n8n-shopify-refund-abuse-shield)
   3. [QuickBooks AP Vendor Bill Audit & 3-Way Match Shield Pro (57 Nodes — $49)](https://ateliergrid.gumroad.com/l/n8n-quickbooks-ap-invoice-audit)
@@ -19,18 +19,29 @@ Compatible out of the box with **Self-Hosted n8n Community Edition** (zero paid 
 
 ## Why Most AI Financial & E-Commerce Workflows Fail in Production
 
-Letting an LLM compute invoice totals, refund windows, or PO variances causes hallucinated dollar figures, duplicate webhook loops, and HTTP 400 crashes on malformed customer emails. Every **AtelierGrid Automation** system enforces six strict production invariants:
+Letting an LLM compute deferred revenue tranches, invoice totals, refund windows, or PO variances causes hallucinated dollar figures, unbalanced journal entries, duplicate webhook loops, and HTTP 400 crashes. Every **AtelierGrid Automation** system enforces six strict production invariants:
 
-1. **Zero LLM Math:** All currency totals, variance tolerances, return-window deadlines, and duplicate hashes run in **100% deterministic integer-cent JavaScript**. LLMs only draft human-facing prose from pre-verified facts.
-2. **30-Second Built-In Demo Form Trigger:** Every workflow ships with a parallel `n8n Form Trigger` alongside its native trigger (`Stripe`, `Shopify`, `Gmail`) so engineers can verify end-to-end execution in 30 seconds before connecting live production webhooks.
-3. **O(1) Historical Deduplication & Anti-Loop Locks:** Blocks duplicate webhook retries, `$0.00` trial noise, and self-triggered update loops before touching OpenAI tokens.
-4. **Human-in-the-Loop Financial Gates:** High-value invoices (`>= $500`), serial-refunder claims (`>= $150`), and overcharged supplier bills (`>= $1,000` or `> 2%` PO variance) pause automatically at `Gmail sendAndWait` + Slack approval gates.
-5. **Anti-Spam State-Machine Radars:** Daily scheduled checks track `last_alert_stage` in Google Sheets so finance and CX teams are alerted **strictly once** per escalation threshold.
-6. **Zero-Waste Weekly Executive Digests:** XSS-escaped (`esc()`) HTML summaries skip LLM commentary calls automatically when weekly activity is zero.
+1. **Zero LLM Math:** All daily pro-rata amortization schedules, balanced DR/CR journal entries, variance tolerances, and duplicate hashes run in **100% deterministic integer-cent JavaScript**. LLMs only audit anomalies and draft prose from locked workpapers.
+2. **30-Second Built-In Simulator Form Trigger:** Every workflow ships with a parallel `n8n Form Trigger` alongside its native trigger (`Stripe`, `Shopify`, `Gmail`) so engineers can verify end-to-end execution in 30 seconds before connecting live production webhooks.
+3. **Idempotent Subledgers & Anti-Loop Locks:** Parameterized PostgreSQL `ON CONFLICT` constraints (`UNIQUE (contract_id, period_month)`) and `O(1)` Map/Set deduplication prevent double-posting even under concurrent webhook retries.
+4. **Human-in-the-Loop Financial Gates:** Material monthly journal batches (`>= $1,000`), VIP dunning (`>= $500`), serial-refunder claims (`>= $150`), and overcharged supplier bills pause automatically at `Gmail sendAndWait` + Slack approval gates.
+5. **Daily Drift & Anti-Spam SLA Radars:** Scheduled daily waterfall audits verify `0`-cent contract-to-schedule drift and alert finance or CX teams **strictly once** per escalation threshold.
+6. **Secret-Redacted Dead-Letter Queues (DLQ) & Error Workflows:** Dedicated `Error Trigger` lanes strip `Bearer` / API tokens before logging production incidents.
 
 ---
 
-## System 01: Stripe Failed Payment Recovery & AI Smart Dunning (`56 Nodes`)
+## System 01 (Flagship FinOps): ASC 606 / IFRS 15 SaaS Deferred Revenue & QuickBooks Double-Entry Journal Engine (`50 Nodes`)
+
+Eliminate error-prone deferred revenue spreadsheets by turning paid Stripe multi-month/annual subscriptions and credit notes into daily-prorated PostgreSQL amortization schedules (`ASC 606-10-32-2A` tax-excluded) and balanced QuickBooks Online `JournalEntry` REST v3 postings audited by a 7-node Multi-Tool `$fromAI()` Financial Controller Agent.
+
+![ASC 606 4-Lane Enterprise FinOps Architecture](./05_asc606_4lane_architecture.png)
+
+- **Free Starter Lite (`8 Nodes`):** [`asc606_deferred_revenue_lite_free.json`](./asc606_deferred_revenue_lite_free.json) + [`asc606_deferred_ledger_template.csv`](./asc606_deferred_ledger_template.csv)
+- **Full 50-Node Enterprise Pro System + PostgreSQL DDL (`0 Audit Errors` / `8/8 Leap-Year & Accounting Invariant Tests`):** [ateliergrid.gumroad.com/l/n8n-asc606-deferred-revenue](https://ateliergrid.gumroad.com/l/n8n-asc606-deferred-revenue)
+
+---
+
+## System 02: Stripe Failed Payment Recovery & AI Smart Dunning (`56 Nodes`)
 
 Recover `4%–9%` of involuntary SaaS MRR churn without spamming VIP customers or colliding with recovered payments.
 
@@ -41,7 +52,7 @@ Recover `4%–9%` of involuntary SaaS MRR churn without spamming VIP customers o
 
 ---
 
-## System 02: Shopify Refund Abuse & WISMO Return Triage Shield (`55 Nodes`)
+## System 03: Shopify Refund Abuse & WISMO Return Triage Shield (`55 Nodes`)
 
 Protect `8%–15%` of e-commerce net margin by auto-deflecting in-transit *"Where Is My Order?"* refund demands, flagging serial refunders (`>= 35%` refund ratio), and calculating `+10%` bonus store-credit incentives.
 
@@ -52,7 +63,7 @@ Protect `8%–15%` of e-commerce net margin by auto-deflecting in-transit *"Wher
 
 ---
 
-## System 03: QuickBooks AP Vendor Bill Audit & Duplicate Overcharge Shield (`57 Nodes`)
+## System 04: QuickBooks AP Vendor Bill Audit & Duplicate Overcharge Shield (`57 Nodes`)
 
 Stop duplicate supplier payments and silent PO price creep with deterministic 3-way PO matching, exact + fuzzy duplicate invoice detection, automatic QuickBooks Online Bill creation for clean bills, and CFO discrepancy gates.
 
@@ -63,23 +74,6 @@ Stop duplicate supplier payments and silent PO price creep with deterministic 3-
 
 ---
 
-## Free Starter Lite vs. Full 5-Lane Pro Comparison
+## Need Custom n8n 3.0 FinOps / AI Agent Architecture or Done-For-You Live Deployment?
 
-| Feature | Free Starter Lite (`8 Nodes`) | Full Pro Production System (`55–57 Nodes`) |
-| :--- | :---: | :---: |
-| Native Platform Trigger + 30s Demo Form Trigger | Yes | Yes |
-| Multi-Item `.map()` Integer-Cent JS Normalization | Yes | Yes |
-| Google Sheets Ledger Append/Upsert + Slack Alert | Yes | Yes |
-| **O(1) Historical Deduplication & Velocity / 3-Way PO Engine** | No | **Yes (Lane 1)** |
-| **LangChain AI Agent v3.1 + Think Tool + Structured JSON** | No | **Yes (Lane 2)** |
-| **VIP / CX Manager / CFO `Gmail sendAndWait` Approval Gate** | No | **Yes (Lane 2)** |
-| **HTTP-400-Safe Validated Gmail Drafts & Native CRM/ERP Sync** | No | **Yes (Lane 2)** |
-| **Anti-Spam Daily SLA & Escalation Radar** | No | **Yes (Lane 3)** |
-| **Weekly Executive XSS-Safe HTML Digest** | No | **Yes (Lane 4)** |
-| **Dedicated Production Incident Error Handler** | No | **Yes (Lane 5)** |
-
----
-
-## Need Custom Cost-Saving Migration to n8n 3.0 or Done-For-You Deployment?
-
-Migrating high-volume automation tasks to self-hosted `n8n 3.0` typically cuts monthly bills by **70%–90%** while adding human-in-the-loop guardrails. Choose the **3-System Bundle + Done-For-You Live Setup** tier on [AtelierGrid Automation (Gumroad)](https://ateliergrid.gumroad.com/l/n8n-enterprise-automation-bundle) to book direct deployment on your n8n Cloud or VPS instance.
+Migrating fragile automation pipelines and manual accounting spreadsheets to self-hosted `n8n 3.0` + `PostgreSQL` cuts monthly SaaS automation bills by **70%–90%** while enforcing audit-grade human approval gates. Choose the **Pro + Done-For-You Live Setup** tier on [AtelierGrid Automation (Gumroad)](https://ateliergrid.gumroad.com) to book direct deployment on your n8n Cloud or VPS instance.

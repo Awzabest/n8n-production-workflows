@@ -1,0 +1,2 @@
+contract_id,customer_name,currency_code,gross_invoice_cents,excluded_tax_cents,net_recognisable_cents,service_start_date,service_end_date,tranche_count,route_class
+in_demo_annual_001,Acme Cloud Corp,USD,1296000,96000,1200000,2027-03-15,2028-03-14,13,DEFERRED_SCHEDULE
