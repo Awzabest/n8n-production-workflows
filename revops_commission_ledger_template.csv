@@ -1,0 +1,2 @@
+ledger_entry_id,rep_id,rep_name,customer_name,net_commissionable_cents,blended_effective_rate_pct,signed_ledger_cents,new_attainment_pct,route_class
+COMM-in_demo_001,rep_sarah,Sarah Chen,Enterprise AI Corp,10000000,15.5,1550000,180,BOOK_EARNED_COMMISSION

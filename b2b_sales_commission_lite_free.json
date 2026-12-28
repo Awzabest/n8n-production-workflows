@@ -1,0 +1,429 @@
+{
+  "name": "B2B SaaS Sales Commission Accelerator & 90-Day Clawback Starter Lite (Stripe, Sheets and Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B SaaS Sales Commission Accelerator & 90-Day Clawback Starter (Lite Edition)\n\nCapture live Stripe paid invoices and refunds (or 30-second simulator deals), strip sales tax, split deals crossing `100%` and `150%` quota across exact marginal commission brackets (`10% / 15% / 20%`), deduct 90-day proportional refund clawbacks, log entries to Google Sheets, and alert RevOps in Slack.\n\n### Setup steps\n- [ ] Import `revops_commission_ledger_template.csv` into Google Sheets (tab: `revops_commission_ledger`) and set your Sheet ID.\n- [ ] Connect Stripe, Google Sheets, and Slack credentials in n8n.\n- [ ] Run **Instant RevOps Deal & Clawback Simulator** to test marginal accelerators and 90-day clawbacks in 30 seconds.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "1f050af2-c3f5-4fb4-9add-280254f63267",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dual Stripe Intake & Marginal Accelerator Math\n\nCaptures Stripe invoice payments/refunds or 30-second simulator deals and computes exact integer-cent marginal quota brackets and 90-day clawbacks.",
+        "height": 512,
+        "width": 672,
+        "color": 7
+      },
+      "id": "d31cfc86-f6a3-4214-841d-25b7fdfb2a90",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Actionable Filtering, Sheets Ledger & Slack Alert\n\nFilters zero-value events, appends earned commissions and clawbacks to Google Sheets, and posts real-time RevOps alerts to Slack.",
+        "height": 496,
+        "width": 672,
+        "color": 7
+      },
+      "id": "b07da949-d949-4be3-9ee8-d782adc5a6a1",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "invoice.paid",
+          "charge.refunded",
+          "credit_note.created",
+          "customer.subscription.deleted"
+        ]
+      },
+      "id": "a5e1c6c3-668a-449f-b042-14f0b597f2bd",
+      "name": "Stripe Payment & Refund Trigger",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "typeVersion": 1,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "5d07b7bc-13af-4208-9458-8d1ec436a54b"
+    },
+    {
+      "parameters": {
+        "path": "revops-commission-clawback-simulator",
+        "formTitle": "B2B SaaS Commission Accelerator & 90-Day Clawback Simulator",
+        "formDescription": "Simulate cash-collected HubSpot deals straddling 100%/150% quota accelerators or within-90-day Stripe refunds triggering proportional clawbacks.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "event_type",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "invoice.paid"
+                  },
+                  {
+                    "option": "charge.refunded"
+                  },
+                  {
+                    "option": "credit_note.created"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "stripe_invoice_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "hubspot_deal_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "rep_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "rep_name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "quarterly_quota_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "prior_attained_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "gross_collected_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "tax_excluded_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "days_since_close",
+              "fieldType": "number",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e2006a17-6ee8-4206-af56-0205855ea8c7",
+      "name": "Instant RevOps Deal & Clawback Simulator",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "63688e00-a183-440d-9551-b018288e5235"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cp-1",
+              "name": "base_rate_bps",
+              "value": 1000,
+              "type": "number"
+            },
+            {
+              "id": "cp-2",
+              "name": "accel_tier1_bps",
+              "value": 1500,
+              "type": "number"
+            },
+            {
+              "id": "cp-3",
+              "name": "accel_tier2_bps",
+              "value": 2000,
+              "type": "number"
+            },
+            {
+              "id": "cp-4",
+              "name": "clawback_window_days",
+              "value": 90,
+              "type": "number"
+            },
+            {
+              "id": "cp-5",
+              "name": "default_quarterly_quota_cents",
+              "value": 15000000,
+              "type": "number"
+            },
+            {
+              "id": "cp-6",
+              "name": "cfo_payout_gate_usd",
+              "value": 2500,
+              "type": "number"
+            },
+            {
+              "id": "cp-7",
+              "name": "ops_revops_cfo_email",
+              "value": "<your-revops-cfo-email>",
+              "type": "string"
+            },
+            {
+              "id": "cp-8",
+              "name": "revops_slack_channel",
+              "value": "#revops-commissions",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ca68282d-0f6c-4df7-b51c-b0755568f3be",
+      "name": "Set RevOps Commission Plan Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst policyNodes = $('Set RevOps Commission Plan Policy').all();\nconst policy = (policyNodes[0] && policyNodes[0].json) ? policyNodes[0].json : {};\n\nlet rawInputs = [];\nfor (const srcName of ['Stripe Payment & Refund Trigger', 'Instant RevOps Deal & Clawback Simulator']) {\n  try {\n    const arr = $(srcName).all();\n    if (arr && arr.length) {\n      rawInputs = arr;\n      break;\n    }\n  } catch (e) {}\n}\n\nlet hsNodes = [];\ntry {\n  hsNodes = $('Fetch HubSpot Deal & Owner Attribution').all();\n} catch (e) {\n  hsNodes = [];\n}\n\nfunction centsToFixed(cents) {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(Math.round(cents));\n  return sign + Math.floor(abs / 100) + '.' + String(abs % 100).padStart(2, '0');\n}\n\nconst baseBps = Math.max(0, Math.round(Number(policy.base_rate_bps ?? 1000)));\nconst tier1Bps = Math.max(baseBps, Math.round(Number(policy.accel_tier1_bps ?? 1500)));\nconst tier2Bps = Math.max(tier1Bps, Math.round(Number(policy.accel_tier2_bps ?? 2000)));\nconst clawbackWindowDays = Math.max(1, Math.round(Number(policy.clawback_window_days ?? 90)));\nconst defaultQuotaCents = Math.max(100, Math.round(Number(policy.default_quarterly_quota_cents ?? 15000000)));\n\nreturn items.map((item, idx) => {\n  const quotaRow = item.json || {};\n  const trig = (rawInputs[idx] && rawInputs[idx].json)\n    ? rawInputs[idx].json\n    : ((rawInputs[0] && rawInputs[0].json) ? rawInputs[0].json : quotaRow);\n  const hsDeal = (hsNodes[idx] && hsNodes[idx].json && hsNodes[idx].json.properties)\n    ? hsNodes[idx].json.properties\n    : ((hsNodes[0] && hsNodes[0].json && hsNodes[0].json.properties) ? hsNodes[0].json.properties : {});\n\n  const isStripe = Boolean(trig.type && trig.data && trig.data.object);\n  const stripeObj = isStripe ? trig.data.object : {};\n  const meta = (stripeObj.metadata && typeof stripeObj.metadata === 'object')\n    ? stripeObj.metadata\n    : ((trig.metadata && typeof trig.metadata === 'object') ? trig.metadata : {});\n\n  const isInternalLoop = Boolean(\n    trig.x_revops_internal === true ||\n    String(meta.commission_synced || '').toLowerCase() === 'true'\n  );\n\n  const eventType = String(isStripe ? trig.type : (trig.event_type || 'invoice.paid')).trim().toLowerCase();\n  const isRefundOrChurn = ['charge.refunded', 'credit_note.created', 'customer.subscription.deleted'].includes(eventType);\n\n  const stripeInvoiceId = String(\n    stripeObj.invoice || stripeObj.id || trig.stripe_invoice_id || ''\n  ).trim();\n  const hubspotDealId = String(\n    meta.hubspot_deal_id || trig.hubspot_deal_id || (hsNodes[0] && hsNodes[0].json && hsNodes[0].json.id) || ('hs_deal_' + stripeInvoiceId)\n  ).trim();\n  const repId = String(\n    hsDeal.hubspot_owner_id || meta.rep_id || quotaRow.rep_id || trig.rep_id || 'rep_ae_01'\n  ).trim();\n  const repName = String(\n    quotaRow.rep_name || meta.rep_name || trig.rep_name || 'Enterprise Account Executive'\n  ).trim();\n  const repEmail = String(\n    quotaRow.rep_email || meta.rep_email || trig.rep_email || ''\n  ).trim().toLowerCase();\n  const customerName = String(\n    hsDeal.dealname || stripeObj.customer_name || meta.customer_name || trig.customer_name || 'Enterprise SaaS Customer'\n  ).trim();\n\n  let grossCents = 0;\n  let taxExcludedCents = 0;\n  if (isStripe) {\n    grossCents = Math.round(Number(stripeObj.amount_paid ?? stripeObj.amount_refunded ?? stripeObj.amount ?? stripeObj.total ?? 0));\n    taxExcludedCents = Math.round(Number(stripeObj.tax ?? 0));\n  } else {\n    grossCents = Math.round(Number(trig.gross_collected_cents || 0));\n    taxExcludedCents = Math.round(Number(trig.tax_excluded_cents || 0));\n  }\n  grossCents = Math.max(0, grossCents);\n  taxExcludedCents = Math.max(0, Math.min(grossCents, taxExcludedCents));\n  const netCommissionableCents = Math.max(0, grossCents - taxExcludedCents);\n\n  const quotaCents = Math.max(100, Math.round(Number(quotaRow.quarterly_quota_cents || trig.quarterly_quota_cents || defaultQuotaCents)));\n  const priorAttainedCents = Math.max(0, Math.round(Number(quotaRow.attained_cents ?? trig.prior_attained_cents ?? 0)));\n  const tier1BoundaryCents = quotaCents;\n  const tier2BoundaryCents = Math.round(quotaCents * 1.5);\n\n  // Determine days since original close for 90-day clawback window evaluation\n  let daysSinceClose = Math.max(0, Math.round(Number(trig.days_since_close ?? quotaRow.days_since_close ?? 0)));\n  if (!trig.days_since_close && hsDeal.closedate) {\n    const closeMs = new Date(String(hsDeal.closedate)).getTime();\n    if (!Number.isNaN(closeMs)) {\n      daysSinceClose = Math.max(0, Math.floor((Date.now() - closeMs) / 86400000));\n    }\n  }\n\n  let routeClass = 'BOOK_EARNED_COMMISSION';\n  let skipReason = '';\n  let tier0SliceCents = 0;\n  let tier1SliceCents = 0;\n  let tier2SliceCents = 0;\n  let commissionEarnedCents = 0;\n  let clawbackDeductionCents = 0;\n  let blendedEffectiveBps = 0;\n\n  if (isInternalLoop) {\n    routeClass = 'NON_COMMISSIONABLE_SKIP';\n    skipReason = 'internal_loop_guard';\n  } else if (!stripeInvoiceId || netCommissionableCents <= 0) {\n    routeClass = 'NON_COMMISSIONABLE_SKIP';\n    skipReason = !stripeInvoiceId ? 'missing_stripe_invoice_id' : 'zero_net_commissionable_amount';\n  } else if (isRefundOrChurn) {\n    if (daysSinceClose <= clawbackWindowDays) {\n      routeClass = 'BOOK_WITHIN_WINDOW_CLAWBACK';\n      // Proportional clawback at the rep's active marginal bracket (or original effective rate if provided)\n      const origBps = Math.max(baseBps, Math.round(Number(quotaRow.original_effective_bps || (priorAttainedCents > tier2BoundaryCents ? tier2Bps : (priorAttainedCents > tier1BoundaryCents ? tier1Bps : baseBps)))));\n      clawbackDeductionCents = Math.round((netCommissionableCents * origBps) / 10000);\n      blendedEffectiveBps = origBps;\n    } else {\n      routeClass = 'POST_WINDOW_NO_CLAWBACK';\n      skipReason = 'outside_' + clawbackWindowDays + 'd_clawback_window';\n    }\n  } else {\n    // Exact Marginal Quota-Bracket Splitting across [0..100%], (100%..150%], and >150%\n    const startBal = priorAttainedCents;\n    const endBal = priorAttainedCents + netCommissionableCents;\n\n    tier0SliceCents = Math.max(0, Math.min(endBal, tier1BoundaryCents) - Math.min(startBal, tier1BoundaryCents));\n    tier1SliceCents = Math.max(0, Math.min(endBal, tier2BoundaryCents) - Math.max(startBal, tier1BoundaryCents));\n    tier2SliceCents = Math.max(0, endBal - Math.max(startBal, tier2BoundaryCents));\n\n    if ((tier0SliceCents + tier1SliceCents + tier2SliceCents) !== netCommissionableCents) {\n      throw new Error('Marginal quota slice invariant violation');\n    }\n\n    const c0 = Math.round((tier0SliceCents * baseBps) / 10000);\n    const c1 = Math.round((tier1SliceCents * tier1Bps) / 10000);\n    const c2 = Math.round((tier2SliceCents * tier2Bps) / 10000);\n    commissionEarnedCents = c0 + c1 + c2;\n    blendedEffectiveBps = Math.round((commissionEarnedCents * 10000) / netCommissionableCents);\n  }\n\n  const newAttainedCents = routeClass === 'BOOK_EARNED_COMMISSION'\n    ? (priorAttainedCents + netCommissionableCents)\n    : (routeClass === 'BOOK_WITHIN_WINDOW_CLAWBACK' ? Math.max(0, priorAttainedCents - netCommissionableCents) : priorAttainedCents);\n  const newAttainmentPct = Number(((newAttainedCents * 100) / quotaCents).toFixed(2));\n  const payoutPeriodMonth = new Date().toISOString().slice(0, 7);\n  const ledgerEntryId = (isRefundOrChurn ? 'CLAW-' : 'COMM-') + stripeInvoiceId;\n\n  return {\n    json: {\n      route_class: routeClass,\n      skip_reason: skipReason,\n      ledger_entry_id: ledgerEntryId,\n      event_type: eventType,\n      payout_period_month: payoutPeriodMonth,\n      stripe_invoice_id: stripeInvoiceId,\n      hubspot_deal_id: hubspotDealId,\n      rep_id: repId,\n      rep_name: repName,\n      rep_email: repEmail,\n      customer_name: customerName,\n      gross_collected_cents: grossCents,\n      tax_excluded_cents: taxExcludedCents,\n      net_commissionable_cents: netCommissionableCents,\n      net_commissionable_formatted: centsToFixed(netCommissionableCents),\n      quarterly_quota_cents: quotaCents,\n      prior_attained_cents: priorAttainedCents,\n      new_attained_cents: newAttainedCents,\n      new_attainment_pct: newAttainmentPct,\n      tier0_base_slice_cents: tier0SliceCents,\n      tier1_accel_slice_cents: tier1SliceCents,\n      tier2_super_slice_cents: tier2SliceCents,\n      blended_effective_bps: blendedEffectiveBps,\n      blended_effective_rate_pct: Number((blendedEffectiveBps / 100).toFixed(2)),\n      commission_earned_cents: commissionEarnedCents,\n      commission_earned_formatted: centsToFixed(commissionEarnedCents),\n      clawback_deduction_cents: clawbackDeductionCents,\n      clawback_deduction_formatted: centsToFixed(clawbackDeductionCents),\n      signed_ledger_cents: routeClass === 'BOOK_WITHIN_WINDOW_CLAWBACK' ? -clawbackDeductionCents : commissionEarnedCents,\n      days_since_close: daysSinceClose,\n      clawback_window_days: clawbackWindowDays,\n      revops_slack_channel: String(policy.revops_slack_channel || '#revops-commissions'),\n      ops_revops_cfo_email: String(policy.ops_revops_cfo_email || '<your-revops-cfo-email>')\n    },\n    pairedItem: { item: idx }\n  };\n});"
+      },
+      "id": "c30e40ac-6b70-4f81-8537-cb796af7d6e8",
+      "name": "Compute Marginal Quota Accelerator & Clawback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b4e402bf-ea6a-452a-873a-3b9e913a57c0",
+              "leftValue": "={{ $json.route_class }}",
+              "rightValue": "NON_COMMISSIONABLE_SKIP",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c258c72b-483d-45f2-aae1-ce531a540f83",
+      "name": "Filter Actionable Commission Events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "88df168f-87df-47d3-be87-1e0ba52a1a1e",
+      "name": "Skip Zero Dollar Or Loop Event",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "revops_commission_ledger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ledger_entry_id": "={{ $json.ledger_entry_id }}",
+            "rep_id": "={{ $json.rep_id }}",
+            "rep_name": "={{ $json.rep_name }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "net_commissionable_cents": "={{ $json.net_commissionable_cents }}",
+            "blended_effective_rate_pct": "={{ $json.blended_effective_rate_pct }}",
+            "signed_ledger_cents": "={{ $json.signed_ledger_cents }}",
+            "new_attainment_pct": "={{ $json.new_attainment_pct }}",
+            "route_class": "={{ $json.route_class }}"
+          },
+          "matchingColumns": [
+            "ledger_entry_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "913f0eb5-33dd-405c-897a-b4104a6b16f9",
+      "name": "Log Commission Or Clawback To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Actionable Commission Events').first().json.revops_slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'RevOps Commission Event [' + $('Filter Actionable Commission Events').first().json.route_class + ']: ' + $('Filter Actionable Commission Events').first().json.rep_name + ' | Deal: ' + $('Filter Actionable Commission Events').first().json.customer_name + ' | Earned: $' + $('Filter Actionable Commission Events').first().json.commission_earned_formatted + ' | Clawback: -$' + $('Filter Actionable Commission Events').first().json.clawback_deduction_formatted + ' (Attainment: ' + $('Filter Actionable Commission Events').first().json.new_attainment_pct + '%).' }}",
+        "otherOptions": {}
+      },
+      "id": "8f2c0d04-349a-41ac-8688-fd3519bbb544",
+      "name": "Send Instant Slack RevOps Commission Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "Stripe Payment & Refund Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set RevOps Commission Plan Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant RevOps Deal & Clawback Simulator": {
+      "main": [
+        [
+          {
+            "node": "Set RevOps Commission Plan Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set RevOps Commission Plan Policy": {
+      "main": [
+        [
+          {
+            "node": "Compute Marginal Quota Accelerator & Clawback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Marginal Quota Accelerator & Clawback": {
+      "main": [
+        [
+          {
+            "node": "Filter Actionable Commission Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Actionable Commission Events": {
+      "main": [
+        [
+          {
+            "node": "Log Commission Or Clawback To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Zero Dollar Or Loop Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Commission Or Clawback To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Slack RevOps Commission Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
