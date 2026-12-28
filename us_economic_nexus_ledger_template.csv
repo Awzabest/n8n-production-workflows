@@ -1,0 +1,2 @@
+transaction_id,source_channel,customer_name,state_code,statutory_logic,net_pretax_sales_cents,nexus_countable_cents,route_class,transaction_date
+in_demo_wa_001,stripe_invoice,Cascade Cloud Inc,WA,REVENUE_ONLY,1250000,1250000,US_NEXUS_SALE,2027-04-01

@@ -1,0 +1,398 @@
+{
+  "name": "US 50-State Economic Sales Tax Nexus Starter Lite (Stripe, Sheets and Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## US 50-State Economic Sales Tax Nexus Starter (Lite Edition)\n\nCapture live Stripe invoices/refunds (or 30-second simulator orders), normalize US states, exclude zero-tax `NOMAD` jurisdictions (`DE, MT, NH, OR`), evaluate state-specific *South Dakota v. Wayfair* nexus rules (`CA/TX $500k`, `NY $500k AND 100 tx`, `$100k OR 200 tx`, and `$100k` revenue-only), log countable sales to Google Sheets, and alert FinOps in Slack.\n\n### Setup steps\n- [ ] Import `us_economic_nexus_ledger_template.csv` into Google Sheets (tab: `us_economic_nexus_ledger`) and set your Sheet ID.\n- [ ] Connect Stripe, Google Sheets, and Slack credentials in n8n.\n- [ ] Run **Instant Multi State Nexus Simulator** to test any US state in 30 seconds.\n\n### Upgrade to Full 66-Object Enterprise Pro Edition\n- Adds Shopify multi-channel ingestion, PostgreSQL rolling-12-month & calendar-year subledgers, B2B resale exemption certificate validation & 30-day expiry radar, 7-node `$fromAI()` AI SALT Tax Counsel Agent, Gmail `sendAndWait` CFO filing signoff, and automated Stripe Tax `/v1/tax/registrations` activation.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "a99577e1-32a4-4ef4-806c-18650b83e4dc",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dual Stripe Intake & 51-Jurisdiction Wayfair Engine\n\nCaptures Stripe billing events or 30-second simulator payloads and evaluates statutory 50-state + DC economic nexus rules in integer cents.",
+        "height": 480,
+        "width": 672,
+        "color": 7
+      },
+      "id": "ed3f787c-c0b7-4e9c-90b4-a36880f02428",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## NOMAD Filtering, Sheets Ledger & Slack Alert\n\nSkips zero-tax NOMAD or non-US events, appends countable state sales to Google Sheets, and posts real-time TaxOps alerts to Slack.",
+        "height": 496,
+        "width": 672,
+        "color": 7
+      },
+      "id": "b33a2336-b97b-4d83-a2ee-96bdb353f809",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "invoice.paid",
+          "credit_note.created",
+          "charge.refunded"
+        ]
+      },
+      "id": "817103a2-ab52-4a8f-b698-2adf83f970e5",
+      "name": "Stripe Order & Credit Trigger",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "typeVersion": 1,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "91e44427-5f2c-4f98-a38b-8b4c875de5ac"
+    },
+    {
+      "parameters": {
+        "path": "us-economic-nexus-simulator",
+        "formTitle": "US 50-State Economic Nexus & Exemption Simulator",
+        "formDescription": "Simulate Stripe SaaS invoices, Shopify e-commerce orders, B2B resale exemption certificates, or refunds across all 50 US states + DC.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "source_channel",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "stripe_invoice"
+                  },
+                  {
+                    "option": "shopify_order"
+                  },
+                  {
+                    "option": "refund_adjustment"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "transaction_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "ship_to_state_code",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "gross_amount_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "collected_tax_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "is_resale_exempt",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "false"
+                  },
+                  {
+                    "option": "true"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "exemption_cert_id",
+              "fieldType": "text",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "82dd2a6b-a66d-499e-9521-a88e6a5651d3",
+      "name": "Instant Multi State Nexus Simulator",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "683c6770-09fc-4790-b73c-bf14f817d693"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nx-pol-1",
+              "name": "early_warning_pct",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "nx-pol-2",
+              "name": "ops_tax_cfo_email",
+              "value": "<your-tax-controller-email>",
+              "type": "string"
+            },
+            {
+              "id": "nx-pol-3",
+              "name": "tax_slack_channel",
+              "value": "#finops-tax-nexus",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d8e4f662-6d4f-48b7-852e-55133fcad2ae",
+      "name": "Set US Nexus Compliance Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst WAYFAIR_RULES = {\n  AL: { name: 'Alabama', rev: 25000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 800 },\n  AK: { name: 'Alaska (ARSSTC)', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 350 },\n  AZ: { name: 'Arizona', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 837 },\n  AR: { name: 'Arkansas', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: false, bps: 947 },\n  CA: { name: 'California', rev: 50000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 885 },\n  CO: { name: 'Colorado', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: false, bps: 781 },\n  CT: { name: 'Connecticut', rev: 10000000, tx: 200, logic: 'AND', win: 'ROLLING_12M', incExempt: true, bps: 635 },\n  DE: { name: 'Delaware', rev: 0, tx: 0, logic: 'NOMAD', win: 'NONE', incExempt: false, bps: 0 },\n  DC: { name: 'District of Columbia', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: false, bps: 600 },\n  FL: { name: 'Florida', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: false, bps: 702 },\n  GA: { name: 'Georgia', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: false, bps: 738 },\n  HI: { name: 'Hawaii', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: true, bps: 450 },\n  ID: { name: 'Idaho', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 603 },\n  IL: { name: 'Illinois', rev: 10000000, tx: 200, logic: 'OR', win: 'ROLLING_12M', incExempt: false, bps: 885 },\n  IN: { name: 'Indiana', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 700 },\n  IA: { name: 'Iowa', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 694 },\n  KS: { name: 'Kansas', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 875 },\n  KY: { name: 'Kentucky', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: true, bps: 600 },\n  LA: { name: 'Louisiana', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: false, bps: 956 },\n  ME: { name: 'Maine', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 550 },\n  MD: { name: 'Maryland', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: true, bps: 600 },\n  MA: { name: 'Massachusetts', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 625 },\n  MI: { name: 'Michigan', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: true, bps: 600 },\n  MN: { name: 'Minnesota', rev: 10000000, tx: 200, logic: 'OR', win: 'ROLLING_12M', incExempt: false, bps: 804 },\n  MS: { name: 'Mississippi', rev: 25000000, tx: 0, logic: 'REVENUE_ONLY', win: 'ROLLING_12M', incExempt: true, bps: 707 },\n  MO: { name: 'Missouri', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'ROLLING_12M', incExempt: false, bps: 838 },\n  MT: { name: 'Montana', rev: 0, tx: 0, logic: 'NOMAD', win: 'NONE', incExempt: false, bps: 0 },\n  NE: { name: 'Nebraska', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: true, bps: 697 },\n  NV: { name: 'Nevada', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: true, bps: 824 },\n  NH: { name: 'New Hampshire', rev: 0, tx: 0, logic: 'NOMAD', win: 'NONE', incExempt: false, bps: 0 },\n  NJ: { name: 'New Jersey', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: true, bps: 660 },\n  NM: { name: 'New Mexico', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: false, bps: 762 },\n  NY: { name: 'New York', rev: 50000000, tx: 100, logic: 'AND', win: 'ROLLING_12M', incExempt: false, bps: 853 },\n  NC: { name: 'North Carolina', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 700 },\n  ND: { name: 'North Dakota', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: false, bps: 704 },\n  OH: { name: 'Ohio', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: true, bps: 724 },\n  OK: { name: 'Oklahoma', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: false, bps: 899 },\n  OR: { name: 'Oregon', rev: 0, tx: 0, logic: 'NOMAD', win: 'NONE', incExempt: false, bps: 0 },\n  PA: { name: 'Pennsylvania', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: false, bps: 634 },\n  RI: { name: 'Rhode Island', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: false, bps: 700 },\n  SC: { name: 'South Carolina', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 750 },\n  SD: { name: 'South Dakota', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 611 },\n  TN: { name: 'Tennessee', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'ROLLING_12M', incExempt: true, bps: 955 },\n  TX: { name: 'Texas', rev: 50000000, tx: 0, logic: 'REVENUE_ONLY', win: 'ROLLING_12M', incExempt: true, bps: 820 },\n  UT: { name: 'Utah', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: true, bps: 725 },\n  VT: { name: 'Vermont', rev: 10000000, tx: 200, logic: 'OR', win: 'ROLLING_12M', incExempt: true, bps: 636 },\n  VA: { name: 'Virginia', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: false, bps: 577 },\n  WA: { name: 'Washington', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 938 },\n  WV: { name: 'West Virginia', rev: 10000000, tx: 200, logic: 'OR', win: 'CALENDAR_YEAR', incExempt: true, bps: 657 },\n  WI: { name: 'Wisconsin', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 570 },\n  WY: { name: 'Wyoming', rev: 10000000, tx: 0, logic: 'REVENUE_ONLY', win: 'CALENDAR_YEAR', incExempt: true, bps: 544 }\n};\n\nconst STATE_NAME_MAP = {};\nfor (const [code, meta] of Object.entries(WAYFAIR_RULES)) {\n  STATE_NAME_MAP[meta.name.toUpperCase().replace(/\\s*\\(.*\\)/, '')] = code;\n}\nSTATE_NAME_MAP['WASHINGTON DC'] = 'DC';\nSTATE_NAME_MAP['D.C.'] = 'DC';\n\nconst items = $input.all();\nconst policyNodes = $('Set US Nexus Compliance Policy').all();\nconst policy = (policyNodes[0] && policyNodes[0].json) ? policyNodes[0].json : {};\n\nlet rawInputs = [];\nfor (const srcName of ['Stripe Order & Credit Trigger', 'Shopify Paid Order Trigger', 'Instant Multi State Nexus Simulator']) {\n  try {\n    const arr = $(srcName).all();\n    if (arr && arr.length) {\n      rawInputs = arr;\n      break;\n    }\n  } catch (e) {}\n}\n\nfunction normalizeStateCode(rawState, rawCountry) {\n  const ctry = String(rawCountry || 'US').trim().toUpperCase();\n  if (ctry && !['US', 'USA', 'UNITED STATES', 'UNITED STATES OF AMERICA'].includes(ctry)) {\n    return '';\n  }\n  let st = String(rawState || '').trim().toUpperCase();\n  if (st.startsWith('US-')) st = st.slice(3);\n  if (WAYFAIR_RULES[st]) return st;\n  if (STATE_NAME_MAP[st]) return STATE_NAME_MAP[st];\n  return '';\n}\n\nfunction centsToFixed(cents) {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(Math.round(cents));\n  return sign + Math.floor(abs / 100) + '.' + String(abs % 100).padStart(2, '0');\n}\n\nreturn items.map((item, idx) => {\n  const certRow = item.json || {};\n  const trig = (rawInputs[idx] && rawInputs[idx].json)\n    ? rawInputs[idx].json\n    : ((rawInputs[0] && rawInputs[0].json) ? rawInputs[0].json : certRow);\n\n  const isStripe = Boolean(trig.type && trig.data && trig.data.object);\n  const stripeObj = isStripe ? trig.data.object : {};\n  const isShopify = Boolean(!isStripe && (trig.order_number || trig.line_items || trig.shipping_address || trig.admin_graphql_api_id));\n\n  const isInternalLoop = Boolean(\n    trig.x_nexus_internal === true ||\n    (stripeObj.metadata && String(stripeObj.metadata.nexus_synced || '').toLowerCase() === 'true')\n  );\n\n  let sourceChannel = String(trig.source_channel || (isStripe ? 'stripe_invoice' : (isShopify ? 'shopify_order' : 'stripe_invoice'))).trim().toLowerCase();\n  let eventKind = 'SALE';\n  if (isStripe && (trig.type === 'charge.refunded' || trig.type === 'credit_note.created')) {\n    eventKind = 'REFUND';\n    sourceChannel = 'refund_adjustment';\n  } else if (sourceChannel === 'refund_adjustment' || String(trig.financial_status || '').toLowerCase() === 'refunded') {\n    eventKind = 'REFUND';\n  }\n\n  // Extract transaction ID, customer, state, and exact integer cents\n  let txId = '';\n  let customerId = '';\n  let customerName = '';\n  let customerEmail = '';\n  let rawState = '';\n  let rawCountry = 'US';\n  let grossCents = 0;\n  let shippingCents = 0;\n  let collectedTaxCents = 0;\n  let claimedResaleExempt = false;\n  let claimedCertId = '';\n  let txDateIso = new Date().toISOString().slice(0, 10);\n\n  if (isStripe) {\n    txId = String(stripeObj.id || '').trim();\n    customerId = String(stripeObj.customer || 'cus_stripe').trim();\n    customerName = String(stripeObj.customer_name || (stripeObj.customer_details && stripeObj.customer_details.name) || 'Stripe Customer').trim();\n    customerEmail = String(stripeObj.customer_email || (stripeObj.customer_details && stripeObj.customer_details.email) || '').trim().toLowerCase();\n    const addr = (stripeObj.customer_shipping && stripeObj.customer_shipping.address) ||\n                 (stripeObj.shipping_details && stripeObj.shipping_details.address) ||\n                 stripeObj.customer_address ||\n                 (stripeObj.customer_details && stripeObj.customer_details.address) || {};\n    rawState = addr.state || (stripeObj.metadata && stripeObj.metadata.ship_to_state) || '';\n    rawCountry = addr.country || 'US';\n    grossCents = Math.round(Number(stripeObj.total ?? stripeObj.amount ?? stripeObj.amount_refunded ?? 0));\n    collectedTaxCents = Math.round(Number(stripeObj.tax ?? 0));\n    shippingCents = Math.round(Number((stripeObj.shipping_cost && stripeObj.shipping_cost.amount_subtotal) || 0));\n    const taxExemptFlag = String(stripeObj.customer_tax_exempt || (stripeObj.metadata && stripeObj.metadata.tax_exempt) || '').toLowerCase();\n    claimedResaleExempt = (taxExemptFlag === 'exempt' || taxExemptFlag === 'true');\n    claimedCertId = String((stripeObj.metadata && stripeObj.metadata.exemption_cert_id) || '').trim();\n    if (stripeObj.created) {\n      txDateIso = new Date(Number(stripeObj.created) * 1000).toISOString().slice(0, 10);\n    }\n  } else if (isShopify) {\n    txId = 'SHOP-' + String(trig.id || trig.order_number || '').trim();\n    const cust = trig.customer || {};\n    customerId = String(cust.id || trig.email || 'shop_guest').trim();\n    customerName = String(((cust.first_name || '') + ' ' + (cust.last_name || '')).trim() || (trig.shipping_address && trig.shipping_address.name) || 'Shopify Buyer');\n    customerEmail = String(trig.email || cust.email || '').trim().toLowerCase();\n    const sAddr = trig.shipping_address || trig.billing_address || {};\n    rawState = sAddr.province_code || sAddr.province || '';\n    rawCountry = sAddr.country_code || sAddr.country || 'US';\n    grossCents = Math.round(Number(trig.total_price || 0) * 100);\n    collectedTaxCents = Math.round(Number(trig.total_tax || 0) * 100);\n    const shipSet = trig.total_shipping_price_set && trig.total_shipping_price_set.shop_money;\n    shippingCents = Math.round(Number((shipSet && shipSet.amount) || 0) * 100);\n    claimedResaleExempt = Boolean(trig.tax_exempt === true || cust.tax_exempt === true);\n    if (trig.created_at) {\n      txDateIso = new Date(String(trig.created_at)).toISOString().slice(0, 10);\n    }\n  } else {\n    txId = String(trig.transaction_id || '').trim();\n    customerId = String(trig.customer_id || 'cus_b2b_sim').trim();\n    customerName = String(trig.customer_name || 'B2B Merchant Buyer').trim();\n    customerEmail = String(trig.customer_email || '').trim().toLowerCase();\n    rawState = String(trig.ship_to_state_code || '').trim();\n    rawCountry = String(trig.ship_to_country || 'US').trim();\n    grossCents = Math.round(Number(trig.gross_amount_cents || 0));\n    shippingCents = Math.round(Number(trig.shipping_amount_cents || 0));\n    collectedTaxCents = Math.round(Number(trig.collected_tax_cents || 0));\n    claimedResaleExempt = String(trig.is_resale_exempt || 'false').toLowerCase() === 'true';\n    claimedCertId = String(trig.exemption_cert_id || '').trim();\n    if (trig.transaction_date) {\n      const parsed = new Date(String(trig.transaction_date));\n      if (!Number.isNaN(parsed.getTime())) txDateIso = parsed.toISOString().slice(0, 10);\n    }\n  }\n\n  grossCents = Math.max(0, grossCents);\n  collectedTaxCents = Math.max(0, Math.min(grossCents, collectedTaxCents));\n  shippingCents = Math.max(0, Math.min(grossCents - collectedTaxCents, shippingCents));\n  const netSalesPreTaxCents = Math.max(0, grossCents - collectedTaxCents);\n\n  const stateCode = normalizeStateCode(rawState, rawCountry);\n  const stateRule = stateCode ? WAYFAIR_RULES[stateCode] : null;\n\n  // Check B2B Resale Exemption Certificate lookup row (if returned by PostgreSQL)\n  const dbCertId = String(certRow.cert_id || '').trim();\n  const dbCertExpiry = certRow.expiration_date ? String(certRow.expiration_date).slice(0, 10) : '';\n  const dbCertStatus = String(certRow.cert_status || '').toUpperCase();\n  const hasValidDbCert = Boolean(\n    dbCertId &&\n    dbCertStatus === 'ACTIVE' &&\n    (!dbCertExpiry || dbCertExpiry >= txDateIso)\n  );\n  const certExpiredOrMissing = Boolean(\n    claimedResaleExempt &&\n    !hasValidDbCert &&\n    (!claimedCertId || (dbCertExpiry && dbCertExpiry < txDateIso) || String(trig.cert_expired || '').toLowerCase() === 'true')\n  );\n\n  const verifiedExemptCents = (claimedResaleExempt && !certExpiredOrMissing) ? netSalesPreTaxCents : 0;\n  const taxableSalesCents = Math.max(0, netSalesPreTaxCents - verifiedExemptCents);\n\n  let nexusCountableCents = 0;\n  if (stateRule && stateRule.logic !== 'NOMAD') {\n    nexusCountableCents = stateRule.incExempt ? netSalesPreTaxCents : taxableSalesCents;\n  }\n\n  let routeClass = 'US_NEXUS_SALE';\n  let skipReason = '';\n  if (isInternalLoop) {\n    routeClass = 'NON_US_OR_NOMAD_SKIP';\n    skipReason = 'internal_loop_guard';\n  } else if (!txId || netSalesPreTaxCents <= 0) {\n    routeClass = 'NON_US_OR_NOMAD_SKIP';\n    skipReason = !txId ? 'missing_transaction_id' : 'zero_net_sale';\n  } else if (!stateCode || !stateRule || stateRule.logic === 'NOMAD') {\n    routeClass = 'NON_US_OR_NOMAD_SKIP';\n    skipReason = !stateCode ? 'non_us_jurisdiction' : ('nomad_no_state_sales_tax_' + stateCode);\n  } else if (eventKind === 'REFUND') {\n    routeClass = 'REFUND_CONTRA_DEDUCTION';\n  } else if (certExpiredOrMissing) {\n    routeClass = 'EXPIRED_OR_UNVERIFIED_CERT';\n  }\n\n  const uncollectedExposureCents = (routeClass === 'EXPIRED_OR_UNVERIFIED_CERT' && stateRule)\n    ? Math.round((netSalesPreTaxCents * stateRule.bps) / 10000)\n    : 0;\n\n  return {\n    json: {\n      route_class: routeClass,\n      skip_reason: skipReason,\n      source_channel: sourceChannel,\n      event_kind: eventKind,\n      transaction_id: txId,\n      customer_id: customerId,\n      customer_name: customerName,\n      customer_email: customerEmail,\n      state_code: stateCode || 'NON_US',\n      state_name: stateRule ? stateRule.name : 'Non-US / Untaxed',\n      statutory_logic: stateRule ? stateRule.logic : 'NONE',\n      statutory_window: stateRule ? stateRule.win : 'NONE',\n      statutory_revenue_threshold_cents: stateRule ? stateRule.rev : 0,\n      statutory_tx_threshold: stateRule ? stateRule.tx : 0,\n      includes_exempt_in_threshold: stateRule ? stateRule.incExempt : false,\n      gross_amount_cents: grossCents,\n      shipping_amount_cents: shippingCents,\n      collected_tax_cents: collectedTaxCents,\n      net_pretax_sales_cents: netSalesPreTaxCents,\n      verified_exempt_cents: verifiedExemptCents,\n      taxable_sales_cents: taxableSalesCents,\n      nexus_countable_cents: nexusCountableCents,\n      nexus_countable_formatted: centsToFixed(nexusCountableCents),\n      net_pretax_formatted: centsToFixed(netSalesPreTaxCents),\n      claimed_resale_exempt: claimedResaleExempt,\n      exemption_cert_id: dbCertId || claimedCertId || 'UNVERIFIED',\n      cert_expired_or_missing: certExpiredOrMissing,\n      uncollected_cert_exposure_cents: uncollectedExposureCents,\n      uncollected_cert_exposure_formatted: centsToFixed(uncollectedExposureCents),\n      transaction_date: txDateIso,\n      early_warning_pct: Number(policy.early_warning_pct || 80),\n      tax_slack_channel: String(policy.tax_slack_channel || '#finops-tax-nexus'),\n      ops_tax_cfo_email: String(policy.ops_tax_cfo_email || '<your-tax-controller-email>')\n    },\n    pairedItem: { item: idx }\n  };\n});\n"
+      },
+      "id": "30c13b61-65a5-4d59-8e10-5c193a858d34",
+      "name": "Evaluate 50 State Wayfair Nexus Rule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "13c0fd02-1588-4e76-9aeb-118212a35119",
+              "leftValue": "={{ $json.route_class }}",
+              "rightValue": "NON_US_OR_NOMAD_SKIP",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1e074fc7-99bd-431b-ab3a-e2ca6b7f352f",
+      "name": "Filter Taxable US Nexus Jurisdictions",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2e6b64aa-deeb-4b22-bd7f-751bd0a1eab5",
+      "name": "Skip NOMAD Or Non US Transaction",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "us_economic_nexus_ledger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "transaction_id": "={{ $json.transaction_id }}",
+            "source_channel": "={{ $json.source_channel }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "state_code": "={{ $json.state_code }}",
+            "statutory_logic": "={{ $json.statutory_logic }}",
+            "net_pretax_sales_cents": "={{ $json.net_pretax_sales_cents }}",
+            "nexus_countable_cents": "={{ $json.nexus_countable_cents }}",
+            "route_class": "={{ $json.route_class }}",
+            "transaction_date": "={{ $json.transaction_date }}"
+          },
+          "matchingColumns": [
+            "transaction_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "c81a0897-89aa-4e02-ac01-53b7d6d322a0",
+      "name": "Log US State Nexus Sale To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Taxable US Nexus Jurisdictions').first().json.tax_slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'US Nexus Transaction Logged [' + $('Filter Taxable US Nexus Jurisdictions').first().json.state_code + ' - ' + $('Filter Taxable US Nexus Jurisdictions').first().json.statutory_logic + ']: ' + $('Filter Taxable US Nexus Jurisdictions').first().json.transaction_id + ' | Countable Sales: USD ' + $('Filter Taxable US Nexus Jurisdictions').first().json.nexus_countable_formatted + ' (' + $('Filter Taxable US Nexus Jurisdictions').first().json.route_class + ').' }}",
+        "otherOptions": {}
+      },
+      "id": "ee1c2827-a706-4dc9-97c7-854c71dce20a",
+      "name": "Send Instant Slack State Nexus Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "Stripe Order & Credit Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set US Nexus Compliance Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant Multi State Nexus Simulator": {
+      "main": [
+        [
+          {
+            "node": "Set US Nexus Compliance Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set US Nexus Compliance Policy": {
+      "main": [
+        [
+          {
+            "node": "Evaluate 50 State Wayfair Nexus Rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate 50 State Wayfair Nexus Rule": {
+      "main": [
+        [
+          {
+            "node": "Filter Taxable US Nexus Jurisdictions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Taxable US Nexus Jurisdictions": {
+      "main": [
+        [
+          {
+            "node": "Log US State Nexus Sale To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip NOMAD Or Non US Transaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log US State Nexus Sale To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Slack State Nexus Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
