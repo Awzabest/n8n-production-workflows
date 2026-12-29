@@ -2,8 +2,9 @@
 
 Production-hardened **n8n 3.0** workflow architectures engineered with **100% deterministic integer-cent financial JavaScript**, **PostgreSQL parameterized subledgers**, **7-Node Multi-Tool LangChain AI Agents (`v3.1` with `$fromAI()` tools)**, **Human-in-the-Loop CFO/Manager approval gates (`Gmail sendAndWait` + Slack)**, **anti-spam daily SLA/drift radars**, and **secret-redacted Dead-Letter Queues (`DLQ`)**.
 
-- **Official n8n Creator Profile:** [n8n.io/creators/ateliergrid](https://n8n.io/creators/ateliergrid/)
-- **Officially Approved & Published on n8n.io (`#26585`):** [Manage ASC 606 deferred revenue and QuickBooks entries with Stripe and OpenAI](https://n8n.io/workflows/26585-manage-asc-606-deferred-revenue-and-quickbooks-entries-with-stripe-and-openai/)
+- **Official n8n Creator Profile (`2` Published Enterprise Templates):** [n8n.io/creators/ateliergrid](https://n8n.io/creators/ateliergrid/)
+- **Officially Approved & Published on n8n.io (`#26585` — FinOps):** [Manage ASC 606 deferred revenue and QuickBooks entries with Stripe and OpenAI](https://n8n.io/workflows/26585-manage-asc-606-deferred-revenue-and-quickbooks-entries-with-stripe-and-openai/)
+- **Officially Approved & Published on n8n.io (`#26818` — RevOps):** [Track B2B SaaS commissions and clawbacks with HubSpot, Stripe, Postgres and OpenAI](https://n8n.io/workflows/26818-track-b2b-saas-commissions-and-clawbacks-with-hubspot-stripe-postgres-and-openai/)
 
 Compatible out of the box with **Self-Hosted n8n Community Edition** (zero paid `$vars` required) and **n8n Cloud**.
 
@@ -16,8 +17,8 @@ Compatible out of the box with **Self-Hosted n8n Community Edition** (zero paid 
   - [View Official Template `#26585` on n8n.io](https://n8n.io/workflows/26585-manage-asc-606-deferred-revenue-and-quickbooks-entries-with-stripe-and-openai/) | [Get Full Pro Bundle + SQL DDL + Policy Guide ($59) / Done-For-You Deployment ($245)](https://ateliergrid.gumroad.com/l/n8n-asc606-deferred-revenue)
 - **Enterprise TaxOps System — US 50-State Economic Sales Tax Nexus (`Wayfair`) & B2B Exemption Engine (`54 Nodes` + Stripe + Shopify + PostgreSQL DDL + AI SALT Tax Counsel):**
   - [Get Full 54-Node US Economic Nexus Pro Bundle + SQL DDL ($59) / Done-For-You Deployment ($245)](https://ateliergrid.gumroad.com/l/n8n-us-sales-tax-nexus)
-- **NEW Enterprise RevOps System — B2B SaaS Tiered Sales Commission, Marginal Quota Accelerators & 90-Day Refund Clawback Engine (`50 Nodes` + HubSpot + Stripe + PostgreSQL DDL + AI RevOps Auditor):**
-  - [Get Full 50-Node B2B Sales Commission & Clawback Pro Bundle ($59) / Done-For-You Deployment ($245)](https://ateliergrid.gumroad.com/l/n8n-sales-commission-clawback)
+- **Official n8n-Published Flagship RevOps System — B2B SaaS Tiered Sales Commission, Marginal Quota Accelerators & 90-Day Refund Clawback Engine (`54 Nodes` + HubSpot + Stripe + PostgreSQL DDL + AI RevOps Auditor):**
+  - [View Official Template `#26818` on n8n.io](https://n8n.io/workflows/26818-track-b2b-saas-commissions-and-clawbacks-with-hubspot-stripe-postgres-and-openai/) | [Get Full 54-Node B2B Sales Commission & Clawback Pro Bundle ($59) / Done-For-You Deployment ($245)](https://ateliergrid.gumroad.com/l/n8n-sales-commission-clawback)
 - **Full 3-System Core B2B Operations Bundle (`168 Functional Nodes` — Save $28):** [Get All 3 Core Pro Systems ($99) / Done-For-You Live Setup ($295)](https://ateliergrid.gumroad.com/l/n8n-enterprise-automation-bundle)
   1. [Stripe Failed Payment Recovery & AI Smart Dunning Pro (56 Nodes — $39)](https://ateliergrid.gumroad.com/l/n8n-stripe-payment-recovery)
   2. [Shopify Refund Abuse & WISMO Return Triage Shield Pro (55 Nodes — $39)](https://ateliergrid.gumroad.com/l/n8n-shopify-refund-abuse-shield)
@@ -48,14 +49,15 @@ Monitor real-time multi-channel **Stripe** and **Shopify** sales across all 50 U
 
 ---
 
-## System 03 (NEW RevOps): B2B SaaS Tiered Sales Commission, Marginal Quota Accelerators & 90-Day Refund Clawback Engine (`50 Nodes`)
+## System 03 (Official n8n `#26818` — RevOps): B2B SaaS Tiered Sales Commission, Marginal Quota Accelerators & 90-Day Refund Clawback Engine (`54 Nodes`)
 
-Eliminate manual commission spreadsheets by linking **Stripe** cash collection with **HubSpot CRM** Deal owner attribution in **PostgreSQL**, splitting deals that straddle `100%` and `150%` quota across exact marginal cent brackets (`10% / 15% / 20%`), deducting proportional **90-day refund/churn clawbacks**, converting negative rep balances into `DEFICIT_CARRYFORWARD`, and auditing monthly payroll packets with a 7-node `$fromAI()` RevOps Controller Agent + CFO `sendAndWait` gate.
+Eliminate manual commission spreadsheets by linking **Stripe** cash collection with native **HubSpot CRM** Deal owner attribution in **PostgreSQL**, splitting deals that straddle `100%` and `150%` quota across exact marginal cent brackets (`10% / 15% / 20%`), deducting proportional **90-day refund/churn clawbacks**, converting negative rep balances into `DEFICIT_CARRYFORWARD`, splitting out individual rep statements, and auditing monthly payroll packets with a 7-node `$fromAI()` RevOps Controller Agent + CFO `sendAndWait` gate.
 
 ![B2B Sales Commission & Clawback 4-Lane Architecture](./07_sales_commission_4lane_architecture.png)
 
+- **Official n8n Template Library (`#26818`):** [n8n.io/workflows/26818](https://n8n.io/workflows/26818-track-b2b-saas-commissions-and-clawbacks-with-hubspot-stripe-postgres-and-openai/)
 - **Free Starter Lite (`8 Nodes`):** [`b2b_sales_commission_lite_free.json`](./b2b_sales_commission_lite_free.json) + [`revops_commission_ledger_template.csv`](./revops_commission_ledger_template.csv)
-- **Full 50-Node Enterprise Pro Bundle + PostgreSQL DDL (`0 Audit Errors` / `8/8 Accelerator & Clawback Tests`):** [ateliergrid.gumroad.com/l/n8n-sales-commission-clawback](https://ateliergrid.gumroad.com/l/n8n-sales-commission-clawback)
+- **Full 54-Node Enterprise Pro Bundle + PostgreSQL DDL (`0 Audit Errors` / `8/8 Accelerator & Clawback Tests`):** [ateliergrid.gumroad.com/l/n8n-sales-commission-clawback](https://ateliergrid.gumroad.com/l/n8n-sales-commission-clawback)
 
 ---
 
