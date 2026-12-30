@@ -1,0 +1,2 @@
+event_id,customer_id,customer_name,metric_code,raw_units,wallet_drawn_units,overage_units,graduated_overage_usd,wallet_burn_pct
+evt_demo_001,cust_ai_01,VectorScale AI Corp,llm_tokens_1k,140000,100000,40000,32.00,100

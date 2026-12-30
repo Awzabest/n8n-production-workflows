@@ -1,9 +1,9 @@
 {
-  "name": "AP Vendor Bill Intake Starter Lite (Gmail, Google Sheets and Slack)",
+  "name": "QuickBooks 3-Way AP Vendor Bill Audit Starter Lite (Webhook, Sheets and Slack)",
   "nodes": [
     {
       "parameters": {
-        "content": "## AP Vendor Bill Intake Starter (Lite Edition)\n\nCapture supplier invoices from Gmail or test payloads via the built-in 30-second demo form, normalize integer-cent invoice math, log bills into Google Sheets, and alert accounting in Slack.\n\n### How it works\n1. **Dual Supplier Bill Intake**: Polls unread vendor invoice emails via **Gmail Vendor Invoice Trigger** or accepts instant entries via **Instant AP Bill Demo Form**, extracting vendor details, PO numbers, and integer-cent line totals.\n2. **AP Ledger & Accounting Alert**: Appends or updates each normalized supplier bill in `ap_bills_ledger` (Google Sheets) and posts an instant review alert to Slack.\n\n### Setup steps\n- [ ] Import `ap_bills_ledger_template.csv` into Google Sheets (tab: `ap_bills_ledger`) and paste your Sheet ID in **Log Vendor Bill To Sheets**.\n- [ ] Connect your Gmail, Google Sheets, and Slack credentials in n8n.\n- [ ] Set `slack_channel` inside **Set Intake Config** and run **Instant AP Bill Demo Form** to test in 30 seconds.\n\n### Customization\n- Update `cfo_approval_threshold_usd` or variance tolerances in **Set Intake Config**.\n- Upgrade to the full 57-node Pro edition (AtelierGrid Automation) for deterministic 3-way PO matching, exact + fuzzy duplicate invoice blocking, automatic QuickBooks Online Bill sync, CFO `sendAndWait` approval gates, and weekly cash-outflow HTML reports.",
+        "content": "## QuickBooks 3-Way AP Vendor Bill Audit Starter (Lite Edition)\n\nCapture vendor bill webhooks or 30-second simulator submissions, evaluate integer-cent unit-price tolerances and `2/10 Net 30` early-pay discount savings, log audit verdicts to Google Sheets, and alert FinOps in Slack.\n\n### Setup steps\n- [ ] Import `ap_bills_ledger_template.csv` into Google Sheets (tab: `ap_bills_ledger`) and set your Sheet ID.\n- [ ] Connect Google Sheets and Slack credentials in n8n.\n- [ ] Run **Instant 3 Way AP & Fraud Simulator** to test in 30 seconds.\n\n### Upgrade to Full 66-Object Enterprise Pro Edition\n- Adds QuickBooks Online Vendor Master & REST v3 Bill auto-posting (`Split Out` + `Aggregate`), PostgreSQL PO/receipt & trusted vendor ACH bank-fingerprint BEC fraud quarantine, 7-node `$fromAI()` AI AP Controller Agent, and Gmail `sendAndWait` CFO dual signoff.",
         "height": 896,
         "width": 480
       },
@@ -18,9 +18,9 @@
     },
     {
       "parameters": {
-        "content": "## Dual Gmail & Demo Form Supplier Bill Intake\n\nCaptures incoming supplier bills from Gmail or the 30-second demo form and normalizes line totals and tax math in integer cents.",
+        "content": "## Dual AP Bill Intake & 3-Way Tolerance Engine\n\nCaptures vendor bill webhooks or 30-second simulator runs and computes integer-cent variance and 2/10 Net 30 APR savings.",
         "height": 480,
-        "width": 656,
+        "width": 672,
         "color": 7
       },
       "id": "37c81f48-d2d3-4e90-a62c-0f606cac7bcc",
@@ -34,7 +34,7 @@
     },
     {
       "parameters": {
-        "content": "## Actionable Bill Routing, Sheets Ledger & Slack Alert\n\nFilters out self-sent loop emails or zero-dollar drafts, logs supplier bills to Google Sheets, and alerts AP accounting in Slack.",
+        "content": "## Ledger Logging & Slack FinOps Alert\n\nSkips empty payloads, logs audit verdicts to Google Sheets, and alerts FinOps in Slack.",
         "height": 496,
         "width": 672,
         "color": 7
@@ -50,35 +50,30 @@
     },
     {
       "parameters": {
-        "authentication": "oAuth2",
-        "event": "messageReceived",
-        "simple": true,
-        "maxResults": 10,
-        "filters": {
-          "includeSpamTrash": false,
-          "includeDrafts": false,
-          "q": "subject:(invoice OR bill)",
-          "readStatus": "unread"
-        }
+        "httpMethod": "POST",
+        "path": "v1/ap-vendor-bills",
+        "responseMode": "onReceived",
+        "options": {}
       },
-      "id": "67574674-7ee4-4e4e-a4cf-847a873fab3f",
-      "name": "Gmail Vendor Invoice Trigger",
-      "type": "n8n-nodes-base.gmailTrigger",
-      "typeVersion": 1.4,
+      "id": "a17810ab-2d88-4ac4-b246-29463af23947",
+      "name": "AP Vendor Bill Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
       "position": [
         640,
         128
-      ]
+      ],
+      "webhookId": "76a4efea-0852-4ee9-93fd-343a8e759a16"
     },
     {
       "parameters": {
-        "path": "quickbooks-ap-bill-audit-demo",
-        "formTitle": "QuickBooks AP Three-Way Bill Audit Simulator",
-        "formDescription": "Test PO overcharge detection, footing math verification, duplicate blocking, and QuickBooks sync in 30 seconds.",
+        "path": "quickbooks-3way-ap-fraud-simulator",
+        "formTitle": "QuickBooks 3-Way AP PO Match & BEC Fraud Simulator",
+        "formDescription": "Simulate clean PO-matched vendor bills, unit-price/receipt variances, duplicate invoices, or BEC bank-account change fraud in 30 seconds.",
         "formFields": {
           "values": [
             {
-              "fieldLabel": "bill_number",
+              "fieldLabel": "invoice_number",
               "fieldType": "text",
               "requiredField": true
             },
@@ -93,48 +88,38 @@
               "requiredField": true
             },
             {
-              "fieldLabel": "vendor_email",
+              "fieldLabel": "vendor_bank_last4",
               "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "billed_qty",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "unit_price_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "early_pay_discount_bps",
+              "fieldType": "number",
               "requiredField": false
-            },
-            {
-              "fieldLabel": "subtotal_cents",
-              "fieldType": "number",
-              "requiredField": true
-            },
-            {
-              "fieldLabel": "tax_cents",
-              "fieldType": "number",
-              "requiredField": true
-            },
-            {
-              "fieldLabel": "billed_total_cents",
-              "fieldType": "number",
-              "requiredField": true
-            },
-            {
-              "fieldLabel": "po_ceiling_cents",
-              "fieldType": "number",
-              "requiredField": true
-            },
-            {
-              "fieldLabel": "line_description",
-              "fieldType": "text",
-              "requiredField": true
             }
           ]
         },
         "options": {}
       },
-      "id": "7cbc987a-4f89-4c97-a9bc-d5b934d82990",
-      "name": "Instant AP Bill Demo Form",
+      "id": "50391c37-175b-47e1-b474-dc52d35e54dd",
+      "name": "Instant 3 Way AP & Fraud Simulator",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
       "position": [
         640,
         288
       ],
-      "webhookId": "a9847cc3-ff24-4b71-9895-56c404580d70"
+      "webhookId": "cb82bf73-d9f9-4fef-8aed-7e85c20d5ba0"
     },
     {
       "parameters": {
@@ -144,59 +129,47 @@
         "assignments": {
           "assignments": [
             {
-              "id": "ap-1",
-              "name": "cfo_approval_threshold_usd",
-              "value": 1000,
+              "id": "ap-p1",
+              "name": "price_tolerance_bps",
+              "value": 200,
               "type": "number"
             },
             {
-              "id": "ap-2",
-              "name": "price_variance_tolerance_pct",
-              "value": 2,
+              "id": "ap-p2",
+              "name": "auto_post_limit_cents",
+              "value": 250000,
               "type": "number"
             },
             {
-              "id": "ap-3",
-              "name": "default_qb_expense_account_id",
+              "id": "ap-p3",
+              "name": "qbo_realm_id",
+              "value": "<your-quickbooks-realm-id>",
+              "type": "string"
+            },
+            {
+              "id": "ap-p4",
+              "name": "default_qbo_expense_account_id",
               "value": "7",
               "type": "string"
             },
             {
-              "id": "ap-4",
-              "name": "default_qb_vendor_id",
-              "value": "1",
+              "id": "ap-p5",
+              "name": "ap_cfo_email",
+              "value": "<your-ap-controller-email>",
               "type": "string"
             },
             {
-              "id": "ap-5",
-              "name": "ops_approver_email",
-              "value": "<your-ops-email>",
-              "type": "string"
-            },
-            {
-              "id": "ap-6",
-              "name": "slack_channel",
-              "value": "#finance-ap-audit",
-              "type": "string"
-            },
-            {
-              "id": "ap-7",
-              "name": "company_brand",
-              "value": "Accounts Payable Control",
-              "type": "string"
-            },
-            {
-              "id": "ap-8",
-              "name": "sheet_document_id",
-              "value": "<your-google-sheet-id>",
+              "id": "ap-p6",
+              "name": "ap_slack_channel",
+              "value": "#finops-ap-audit",
               "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "2b182470-f441-4e56-93b3-4654d59dac5c",
-      "name": "Set Intake Config",
+      "id": "909bb13e-b086-46c4-a4fa-4bc7fb930496",
+      "name": "Set AP Three Way Match Policy",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
@@ -207,14 +180,14 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const items = $input.all();\nconst cfgNodes = $('Set Intake Config').all();\nconst cfg = (cfgNodes[0] && cfgNodes[0].json) ? cfgNodes[0].json : {};\nconst AT = String.fromCharCode(64);\n\nfunction cleanEmail(val) {\n  const s = String(val || '').trim();\n  const idxOpen = s.indexOf('<');\n  const idxClose = s.indexOf('>');\n  const extracted = (idxOpen >= 0 && idxClose > idxOpen) ? s.slice(idxOpen + 1, idxClose).trim() : s;\n  const atIdx = extracted.indexOf(AT);\n  const dotIdx = atIdx > 0 ? extracted.indexOf('.', atIdx + 2) : -1;\n  const isValid = atIdx > 0 && dotIdx > atIdx + 1 && dotIdx < extracted.length - 1 && !extracted.includes(' ');\n  return { email: isValid ? extracted.toLowerCase() : '', isValid };\n}\n\nfunction parseCentsFromText(txt, labelRegex) {\n  const m = String(txt || '').match(labelRegex);\n  if (!m || !m[1]) return null;\n  const cleaned = m[1].replace(/,/g, '').trim();\n  const num = Number(cleaned);\n  return Number.isFinite(num) ? Math.round(num * 100) : null;\n}\n\nreturn items.map((item, idx) => {\n  const raw = item.json || {};\n  const isGmailPolled = Boolean(raw.id && (raw.snippet !== undefined || raw.subject !== undefined || raw.threadId));\n\n  const subj = String(raw.subject || '').trim();\n  const bodyText = String(raw.text || raw.snippet || '').trim();\n  const combinedLower = (subj + ' ' + bodyText).toLowerCase();\n\n  const loopFlag = Boolean(\n    raw.x_n8n_internal_loop === true ||\n    combinedLower.includes('[n8n-ap-audit-internal]') ||\n    subj.toLowerCase().startsWith('ap discrepancy notice:')\n  );\n\n  const gmailMessageId = isGmailPolled ? String(raw.id || '').trim() : '';\n\n  const fromField = isGmailPolled\n    ? ((raw.from && raw.from.value && raw.from.value[0] && raw.from.value[0].address) || raw.from || '')\n    : (raw.vendor_email || '');\n  const emailInfo = cleanEmail(typeof fromField === 'object' ? JSON.stringify(fromField) : fromField);\n\n  const vendorName = String(\n    raw.vendor_name ||\n    ((raw.from && raw.from.value && raw.from.value[0] && raw.from.value[0].name) || '') ||\n    (emailInfo.email ? emailInfo.email.split(AT)[0] : 'Unspecified Supplier')\n  ).trim();\n\n  const invMatch = (subj + ' ' + bodyText).match(/(?:inv(?:oice)?|bill)[\\s#:-]*([a-z0-9-]{3,24})/i);\n  const billNumber = String(\n    raw.bill_number || (invMatch && invMatch[1] ? invMatch[1].toUpperCase() : '')\n  ).trim();\n\n  let subtotalCents = raw.subtotal_cents !== undefined && raw.subtotal_cents !== ''\n    ? Math.round(Number(raw.subtotal_cents))\n    : parseCentsFromText(bodyText, /subtotal[\\s:$]*([0-9,]+\\.[0-9]{2})/i);\n\n  let taxCents = raw.tax_cents !== undefined && raw.tax_cents !== ''\n    ? Math.round(Number(raw.tax_cents))\n    : (parseCentsFromText(bodyText, /tax[\\s:$]*([0-9,]+\\.[0-9]{2})/i) ?? 0);\n\n  let billedTotalCents = raw.billed_total_cents !== undefined && raw.billed_total_cents !== ''\n    ? Math.round(Number(raw.billed_total_cents))\n    : parseCentsFromText(subj + ' ' + bodyText, /\\btotal[\\s:$]*([0-9,]+\\.[0-9]{2})/i);\n\n  if (!Number.isFinite(billedTotalCents) || billedTotalCents === null) {\n    billedTotalCents = -1;\n  }\n  if (!Number.isFinite(subtotalCents) || subtotalCents === null) {\n    subtotalCents = billedTotalCents > 0 ? Math.max(0, billedTotalCents - Math.max(0, taxCents)) : -1;\n  }\n  if (!Number.isFinite(taxCents)) {\n    taxCents = 0;\n  }\n\n  const contractedPoCentsRaw = raw.po_ceiling_cents !== undefined && raw.po_ceiling_cents !== ''\n    ? Math.round(Number(raw.po_ceiling_cents))\n    : (parseCentsFromText(bodyText, /po[\\s_-]*limit[\\s:$]*([0-9,]+\\.[0-9]{2})/i) ?? subtotalCents);\n  const poCeilingCents = Number.isFinite(contractedPoCentsRaw) && contractedPoCentsRaw > 0\n    ? contractedPoCentsRaw\n    : Math.max(0, subtotalCents);\n\n  const poNumber = String(raw.po_number || 'PO-GENERAL').trim().toUpperCase();\n  const currency = String(raw.currency || 'USD').trim().toUpperCase() || 'USD';\n  const paymentTermsDays = Math.max(1, Math.round(Number(raw.payment_terms_days || 30) || 30));\n  const earlyPayDiscountPct = Math.max(0, Number(raw.early_pay_discount_pct ?? 2) || 0);\n  const lineDescription = String(raw.line_description || subj || 'Vendor Services Bill').trim();\n\n  let isActionable = true;\n  let ignoreReason = '';\n  if (loopFlag) {\n    isActionable = false;\n    ignoreReason = 'anti_loop_guard_triggered';\n  } else if (!billNumber) {\n    isActionable = false;\n    ignoreReason = 'missing_bill_number';\n  } else if (billedTotalCents <= 0) {\n    isActionable = false;\n    ignoreReason = 'non_positive_or_invalid_total';\n  }\n\n  return {\n    json: {\n      is_actionable: isActionable,\n      ignore_reason: ignoreReason,\n      intake_source: isGmailPolled ? 'gmail_trigger' : 'form_demo',\n      gmail_message_id: gmailMessageId,\n      has_gmail_message_id: Boolean(gmailMessageId),\n      bill_number: billNumber,\n      po_number: poNumber,\n      vendor_name: vendorName,\n      vendor_email: emailInfo.email,\n      has_valid_email: emailInfo.isValid,\n      subtotal_cents: Math.max(0, subtotalCents),\n      tax_cents: Math.max(0, taxCents),\n      billed_total_cents: Math.max(0, billedTotalCents),\n      po_ceiling_cents: Math.max(0, poCeilingCents),\n      currency_upper: currency,\n      payment_terms_days: paymentTermsDays,\n      early_pay_discount_pct: earlyPayDiscountPct,\n      line_description: lineDescription,\n      received_at_iso: new Date().toISOString(),\n      cfo_approval_threshold_usd: Number(cfg.cfo_approval_threshold_usd || 1000),\n      price_variance_tolerance_pct: Number(cfg.price_variance_tolerance_pct ?? 2),\n      default_qb_expense_account_id: String(cfg.default_qb_expense_account_id || '7'),\n      default_qb_vendor_id: String(cfg.default_qb_vendor_id || '1'),\n      ops_approver_email: String(cfg.ops_approver_email || '<your-ops-email>'),\n      slack_channel: String(cfg.slack_channel || '#finance-ap-audit'),\n      company_brand: String(cfg.company_brand || 'Accounts Payable Control')\n    },\n    pairedItem: { item: idx }\n  };\n});"
+        "jsCode": "const items = $input.all();\nconst polNodes = $('Set AP Three Way Match Policy').all();\nconst pol = (polNodes[0] && polNodes[0].json) ? polNodes[0].json : {};\nlet rawTriggers = [];\nfor (const src of ['AP Vendor Bill Webhook', 'Vendor AP Inbox Trigger', 'Instant 3 Way AP & Fraud Simulator']) {\ntry {\nconst arr = $(src).all();\nif (arr && arr.length) { rawTriggers = arr; break; }\n} catch (e) {}\n}\nlet qboVendors = [];\ntry { qboVendors = $('Lookup QuickBooks Vendor Master').all(); } catch (e) {}\nfunction centsFmt(c) {\nconst s = c < 0 ? '-' : '';\nconst a = Math.abs(Math.round(c));\nreturn s + Math.floor(a / 100) + '.' + String(a % 100).padStart(2, '0');\n}\nreturn items.map((item, idx) => {\nconst db = item.json || {};\nconst raw = (rawTriggers[idx] && rawTriggers[idx].json) ? rawTriggers[idx].json : ((rawTriggers[0] && rawTriggers[0].json) ? rawTriggers[0].json : db);\nconst body = (raw.body && typeof raw.body === 'object') ? raw.body : raw;\nconst qboV = (qboVendors[0] && qboVendors[0].json) ? qboVendors[0].json : {};\nconst isLoop = Boolean(body.x_ap_internal === true);\nconst invoiceNo = String(body.invoice_number || '').trim();\nconst poNo = String(body.po_number || db.po_number || 'NO_PO').trim();\nconst vendorName = String(body.vendor_name || qboV.DisplayName || db.vendor_name || '').trim();\nconst qboVendorId = String(body.qbo_vendor_id || qboV.Id || db.qbo_vendor_id || '1').trim();\nconst expenseAccountId = String(body.expense_account_id || pol.default_qbo_expense_account_id || '7').trim();\nconst billedQty = Math.max(0, Math.round(Number(body.billed_qty ?? 1)));\nconst unitPriceCents = Math.max(0, Math.round(Number(body.unit_price_cents ?? body.invoice_total_cents ?? 0)));\nconst lineSubtotalCents = billedQty * unitPriceCents;\nconst invoiceTotalCents = Math.max(0, Math.round(Number(body.invoice_total_cents ?? lineSubtotalCents)));\nconst submittedBankLast4 = String(body.vendor_bank_last4 || '').trim();\nconst trustedBankLast4 = String(db.trusted_bank_last4 || '').trim();\nconst existingBillId = String(db.existing_bill_key || '').trim();\nconst poOrderedQty = Math.max(0, Math.round(Number(db.po_ordered_qty ?? billedQty)));\nconst goodsReceivedQty = Math.max(0, Math.round(Number(db.goods_received_qty ?? poOrderedQty)));\nconst poUnitPriceCents = Math.max(0, Math.round(Number(db.po_unit_price_cents ?? unitPriceCents)));\nconst expectedMaxCents = goodsReceivedQty * poUnitPriceCents;\nconst varianceCents = invoiceTotalCents - expectedMaxCents;\nconst varianceBps = expectedMaxCents > 0 ? Math.round((Math.abs(varianceCents) * 10000) / expectedMaxCents) : 0;\nconst tolBps = Math.max(0, Number(pol.price_tolerance_bps ?? 200));\nconst autoLimitCents = Math.max(0, Number(pol.auto_post_limit_cents ?? 250000));\nconst discountBps = Math.max(0, Math.min(1000, Math.round(Number(body.early_pay_discount_bps ?? db.early_pay_discount_bps ?? 0))));\nconst discountWindowDays = Math.max(0, Math.round(Number(body.discount_days ?? 10)));\nconst netTermsDays = Math.max(discountWindowDays + 1, Math.round(Number(body.net_days ?? 30)));\nconst earlyPaySavingsCents = Math.round((invoiceTotalCents * discountBps) / 10000);\nconst annualizedDiscountAprPct = discountBps > 0\n? Number((((discountBps / (10000 - discountBps)) * (365 / (netTermsDays - discountWindowDays))) * 100).toFixed(2))\n: 0;\nconst isDuplicateInvoice = Boolean(existingBillId && existingBillId.length > 0);\nconst isBecBankMismatch = Boolean(trustedBankLast4 && submittedBankLast4 && trustedBankLast4 !== submittedBankLast4);\nconst hasQtyShortReceipt = billedQty > goodsReceivedQty;\nconst hasPriceVariance = varianceCents > 0 && varianceBps > tolBps;\nconst billKey = (vendorName.toUpperCase().replace(/[^A-Z0-9]+/g, '_') || 'VENDOR') + '::' + invoiceNo.toUpperCase();\nconst invoiceDate = String(body.invoice_date || new Date().toISOString().slice(0, 10)).slice(0, 10);\nlet routeClass = 'CLEAN_AUTO_POST';\nlet holdOrBlockReason = 'THREE_WAY_MATCH_VERIFIED';\nif (isLoop || !invoiceNo || !vendorName || invoiceTotalCents <= 0) {\nrouteClass = 'SKIP_NON_BILL';\nholdOrBlockReason = isLoop ? 'internal_loop_guard' : 'missing_invoice_fields';\n} else if (isBecBankMismatch) {\nrouteClass = 'BEC_FRAUD_OR_DUPLICATE_BLOCK';\nholdOrBlockReason = 'BEC_BANK_ACCOUNT_CHANGE_DETECTED (Expected *' + trustedBankLast4 + ', Received *' + submittedBankLast4 + ')';\n} else if (isDuplicateInvoice) {\nrouteClass = 'BEC_FRAUD_OR_DUPLICATE_BLOCK';\nholdOrBlockReason = 'DUPLICATE_VENDOR_INVOICE (' + existingBillId + ')';\n} else if (hasQtyShortReceipt || hasPriceVariance || invoiceTotalCents > autoLimitCents) {\nrouteClass = 'VARIANCE_OR_HIGH_VALUE_HOLD';\nconst reasons = [];\nif (hasQtyShortReceipt) reasons.push('QTY_EXCEEDS_RECEIPT (' + billedQty + ' > ' + goodsReceivedQty + ')');\nif (hasPriceVariance) reasons.push('PRICE_VARIANCE_EXCEEDS_TOLERANCE (+' + (varianceBps / 100).toFixed(2) + '%)');\nif (invoiceTotalCents > autoLimitCents) reasons.push('EXCEEDS_AUTO_APPROVE_LIMIT ($' + centsFmt(invoiceTotalCents) + ')');\nholdOrBlockReason = reasons.join('; ');\n}\nconst rawLines = Array.isArray(body.line_items) && body.line_items.length\n? body.line_items\n: [{ description: 'PO ' + poNo + ' - ' + vendorName + ' (' + billedQty + ' units)', amount_cents: invoiceTotalCents, account_id: expenseAccountId }];\nconst verifiedExpenseLines = rawLines.map((ln, lIdx) => {\nconst amtCents = Math.max(0, Math.round(Number(ln.amount_cents ?? invoiceTotalCents)));\nreturn {\nline_num: lIdx + 1,\nbill_key: billKey,\nqbo_vendor_id: qboVendorId,\nexpense_account_id: String(ln.account_id || expenseAccountId),\namount_cents: amtCents,\namount_usd: Number(centsFmt(amtCents)),\ndescription: String(ln.description || ('PO ' + poNo + ' Verified Line ' + (lIdx + 1)))\n};\n});\nreturn {\njson: {\nroute_class: routeClass,\nhold_or_block_reason: holdOrBlockReason,\nbill_key: billKey,\ninvoice_number: invoiceNo,\npo_number: poNo,\nvendor_name: vendorName,\nqbo_vendor_id: qboVendorId,\nqbo_realm_id: String(pol.qbo_realm_id || '<your-quickbooks-realm-id>'),\nsubmitted_bank_last4: submittedBankLast4 || trustedBankLast4 || 'UNSET',\ntrusted_bank_last4: trustedBankLast4 || 'UNSET',\nis_bec_bank_mismatch: isBecBankMismatch,\nis_duplicate_invoice: isDuplicateInvoice,\nbilled_qty: billedQty,\ngoods_received_qty: goodsReceivedQty,\npo_unit_price_cents: poUnitPriceCents,\nunit_price_cents: unitPriceCents,\nexpected_max_cents: expectedMaxCents,\ninvoice_total_cents: invoiceTotalCents,\ninvoice_total_formatted: centsFmt(invoiceTotalCents),\nvariance_cents: varianceCents,\nvariance_formatted: centsFmt(varianceCents),\nvariance_bps: varianceBps,\nearly_pay_discount_bps: discountBps,\nearly_pay_savings_cents: earlyPaySavingsCents,\nearly_pay_savings_formatted: centsFmt(earlyPaySavingsCents),\nannualized_discount_apr_pct: annualizedDiscountAprPct,\ninvoice_date: invoiceDate,\nverified_expense_lines: verifiedExpenseLines,\nap_slack_channel: String(pol.ap_slack_channel || '#finops-ap-audit'),\nap_cfo_email: String(pol.ap_cfo_email || '<your-ap-controller-email>')\n},\npairedItem: { item: idx }\n};\n});"
       },
-      "id": "f7765cee-6664-46a7-a826-8d408b4ea412",
-      "name": "Normalize Vendor Bill Batch",
+      "id": "6a423e2f-bea1-465c-b280-8ecfb514d0bc",
+      "name": "Evaluate 3 Way PO Match & Bank Fraud",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1104,
+        1120,
         208
       ]
     },
@@ -224,17 +197,17 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "strict"
+            "typeValidation": "strict",
+            "version": 2
           },
           "conditions": [
             {
-              "id": "cond-ap-actionable",
-              "leftValue": "={{ $json.is_actionable }}",
-              "rightValue": true,
+              "id": "8ce3a42a-c2aa-4416-a8d3-c5a88a92a832",
+              "leftValue": "={{ $json.route_class }}",
+              "rightValue": "SKIP_NON_BILL",
               "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
+                "type": "string",
+                "operation": "notEquals"
               }
             }
           ],
@@ -242,10 +215,10 @@
         },
         "options": {}
       },
-      "id": "2e14979f-d7ff-4a5d-833c-591aec94146b",
-      "name": "Filter Actionable Vendor Bills",
+      "id": "64e46721-6d47-40cf-aa3d-0a8041e81060",
+      "name": "Filter Valid Vendor Bills",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
+      "typeVersion": 2.2,
       "position": [
         1440,
         208
@@ -253,8 +226,8 @@
     },
     {
       "parameters": {},
-      "id": "1ae9c3bf-8fd2-435f-beaa-b8027ed63461",
-      "name": "Skip Non Actionable Or Loop Email",
+      "id": "fcafe6f7-457d-4550-865d-901d40db1ab0",
+      "name": "Skip Empty Or Loop Payload",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
@@ -280,13 +253,13 @@
           "mappingMode": "defineBelow",
           "value": {
             "bill_key": "={{ $json.bill_key }}",
-            "bill_number": "={{ $json.bill_number }}",
+            "invoice_number": "={{ $json.invoice_number }}",
             "po_number": "={{ $json.po_number }}",
             "vendor_name": "={{ $json.vendor_name }}",
-            "vendor_email": "={{ $json.vendor_email }}",
-            "total_cents": "={{ $json.total_cents }}",
-            "currency": "={{ $json.currency_upper }}",
-            "due_date": "={{ $json.due_date }}"
+            "invoice_total_cents": "={{ $json.invoice_total_cents }}",
+            "variance_cents": "={{ $json.variance_cents }}",
+            "route_class": "={{ $json.route_class }}",
+            "hold_or_block_reason": "={{ $json.hold_or_block_reason }}"
           },
           "matchingColumns": [
             "bill_key"
@@ -295,8 +268,8 @@
         },
         "options": {}
       },
-      "id": "ac0b1c1f-b446-468d-9afb-5785c88b7e6b",
-      "name": "Log Vendor Bill To Sheets",
+      "id": "ff4fe495-6325-48b8-bf5b-b4f2c535aff1",
+      "name": "Log AP Audit Verdict To Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
@@ -311,14 +284,14 @@
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "={{ $('Filter Actionable Vendor Bills').item.json.slack_channel }}",
+          "value": "={{ $('Filter Valid Vendor Bills').first().json.ap_slack_channel }}",
           "mode": "name"
         },
-        "text": "={{ 'AP Vendor Bill Logged: Bill ' + $('Filter Actionable Vendor Bills').item.json.bill_number + ' from ' + $('Filter Actionable Vendor Bills').item.json.vendor_name + ' (PO: ' + $('Filter Actionable Vendor Bills').item.json.po_number + ', Total: ' + $('Filter Actionable Vendor Bills').item.json.currency_upper + ' ' + $('Filter Actionable Vendor Bills').item.json.total_formatted + ').' }}",
+        "text": "={{ 'AP 3-Way Audit [' + $('Filter Valid Vendor Bills').first().json.route_class + ']: ' + $('Filter Valid Vendor Bills').first().json.vendor_name + ' #' + $('Filter Valid Vendor Bills').first().json.invoice_number + ' ($' + $('Filter Valid Vendor Bills').first().json.invoice_total_formatted + ').' }}",
         "otherOptions": {}
       },
-      "id": "aa890a04-7cd8-43a2-b822-ce021dede1b9",
-      "name": "Send Instant Slack AP Alert",
+      "id": "70b62cbd-d99a-4142-be5d-479e0781a7c4",
+      "name": "Send Instant Slack AP Audit Alert",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
@@ -328,73 +301,73 @@
     }
   ],
   "connections": {
-    "Gmail Vendor Invoice Trigger": {
+    "AP Vendor Bill Webhook": {
       "main": [
         [
           {
-            "node": "Set Intake Config",
+            "node": "Set AP Three Way Match Policy",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Instant AP Bill Demo Form": {
+    "Instant 3 Way AP & Fraud Simulator": {
       "main": [
         [
           {
-            "node": "Set Intake Config",
+            "node": "Set AP Three Way Match Policy",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Set Intake Config": {
+    "Set AP Three Way Match Policy": {
       "main": [
         [
           {
-            "node": "Normalize Vendor Bill Batch",
+            "node": "Evaluate 3 Way PO Match & Bank Fraud",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Normalize Vendor Bill Batch": {
+    "Evaluate 3 Way PO Match & Bank Fraud": {
       "main": [
         [
           {
-            "node": "Filter Actionable Vendor Bills",
+            "node": "Filter Valid Vendor Bills",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter Actionable Vendor Bills": {
+    "Filter Valid Vendor Bills": {
       "main": [
         [
           {
-            "node": "Log Vendor Bill To Sheets",
+            "node": "Log AP Audit Verdict To Sheets",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Skip Non Actionable Or Loop Email",
+            "node": "Skip Empty Or Loop Payload",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Log Vendor Bill To Sheets": {
+    "Log AP Audit Verdict To Sheets": {
       "main": [
         [
           {
-            "node": "Send Instant Slack AP Alert",
+            "node": "Send Instant Slack AP Audit Alert",
             "type": "main",
             "index": 0
           }

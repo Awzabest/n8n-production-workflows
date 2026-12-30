@@ -1,0 +1,437 @@
+{
+  "name": "B2B SaaS Usage Metering & Credit Burn-Down Starter Lite (Webhook, Sheets and Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B SaaS Usage Metering & Credit Burn-Down Starter (Lite Edition)\n\nCapture live `POST /v1/saas-usage-events` telemetry or 30-second simulator runs, split consumption between prepaid included credit balances and 3 marginal volume-discounted overage tiers (`$0.80 / $0.60 / $0.40` per `1k` units), log usage rows to Google Sheets, and alert FinOps in Slack.\n\n### Setup steps\n- [ ] Import `saas_usage_metering_ledger_template.csv` into Google Sheets (tab: `saas_usage_metering_ledger`) and set your Sheet ID.\n- [ ] Connect Google Sheets and Slack credentials in n8n.\n- [ ] Run **Instant Usage & Credit Burn Simulator** to test straddling wallet burn-down and overage pricing in 30 seconds.\n\n### Upgrade to Full 66-Object Enterprise Pro Edition\n- Adds Stripe prepaid credit pack top-ups, PostgreSQL atomic wallet subledger & `Idempotency-Key` deduplication, HubSpot Deal CS expansion triggers, 7-node `$fromAI()` AI FinOps Spike Audit Agent, Gmail `sendAndWait` CFO billing gate, and per-customer Stripe `InvoiceItems` batch creation.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "0cca2715-b473-450a-8e19-25da1328b8f3",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Dual Usage Intake & Graduated Burn-Down Engine\n\nIngests live POST usage telemetry or 30-second simulator inputs and splits units across prepaid credits and 3 graduated overage tiers.",
+        "height": 480,
+        "width": 672,
+        "color": 7
+      },
+      "id": "1b457488-3072-4bfe-8971-c317cf7d5c13",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Validation Filter, Sheets Ledger & Slack Alert\n\nSkips zero-unit events, records idempotent usage rows in Google Sheets, and posts wallet burn and overage notifications to Slack.",
+        "height": 496,
+        "width": 672,
+        "color": 7
+      },
+      "id": "09d8fecc-bd03-4c1b-83ba-c0474d91b35f",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "v1/saas-usage-events",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "19672323-ded6-4b74-99dc-243d91162557",
+      "name": "Usage Telemetry Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "871e328a-bb5e-4ee3-8664-21aeb21e6a30"
+    },
+    {
+      "parameters": {
+        "path": "saas-usage-burn-simulator",
+        "formTitle": "B2B SaaS Usage Metering, Credit Burn-Down & Overage Simulator",
+        "formDescription": "Simulate high-volume API/AI token consumption straddling prepaid credit wallets and graduated overage tiers, or top up prepaid credit packs.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "event_mode",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "record_usage_event"
+                  },
+                  {
+                    "option": "grant_prepaid_credits"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "event_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "stripe_customer_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "hubspot_deal_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "metric_code",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "units_amount",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "prior_wallet_balance_units",
+              "fieldType": "number",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "prior_cycle_overage_units",
+              "fieldType": "number",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "71c6de89-ac24-4a40-912c-7a30317b4bc8",
+      "name": "Instant Usage & Credit Burn Simulator",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "b47f8cc4-c436-42a1-87ce-1ce733bc9fdd"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "up-1",
+              "name": "default_included_credits",
+              "value": 100000,
+              "type": "number"
+            },
+            {
+              "id": "up-2",
+              "name": "tier1_overage_cap_units",
+              "value": 100000,
+              "type": "number"
+            },
+            {
+              "id": "up-3",
+              "name": "tier2_overage_cap_units",
+              "value": 500000,
+              "type": "number"
+            },
+            {
+              "id": "up-4",
+              "name": "tier1_cents_per_1k_units",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "up-5",
+              "name": "tier2_cents_per_1k_units",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "up-6",
+              "name": "tier3_cents_per_1k_units",
+              "value": 40,
+              "type": "number"
+            },
+            {
+              "id": "up-7",
+              "name": "wallet_warning_pct",
+              "value": 85,
+              "type": "number"
+            },
+            {
+              "id": "up-8",
+              "name": "spike_anomaly_multiplier",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "up-9",
+              "name": "cfo_overage_gate_usd",
+              "value": 1000,
+              "type": "number"
+            },
+            {
+              "id": "up-10",
+              "name": "ops_finops_cfo_email",
+              "value": "<your-finops-cfo-email>",
+              "type": "string"
+            },
+            {
+              "id": "up-11",
+              "name": "billing_slack_channel",
+              "value": "#finops-usage-billing",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "93ce55b2-4d85-48f9-8294-c569f24465e1",
+      "name": "Set Usage Metering & Tier Pricing Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst policyNodes = $('Set Usage Metering & Tier Pricing Policy').all();\nconst policy = (policyNodes[0] && policyNodes[0].json) ? policyNodes[0].json : {};\n\nlet rawInputs = [];\nfor (const srcName of ['Usage Telemetry Webhook Trigger', 'Stripe Credit Pack & Subscription Trigger', 'Instant Usage & Credit Burn Simulator']) {\n  try {\n    const arr = $(srcName).all();\n    if (arr && arr.length) {\n      rawInputs = arr;\n      break;\n    }\n  } catch (e) {}\n}\n\nlet walletRows = [];\ntry {\n  walletRows = $('Lookup Customer Credit Wallet & Dedup Event').all();\n} catch (e) {\n  walletRows = [];\n}\n\nlet hsNodes = [];\ntry {\n  hsNodes = $('Fetch HubSpot Account & Expansion Context').all();\n} catch (e) {\n  hsNodes = [];\n}\n\nfunction centsToFixed(cents) {\n  const sign = cents < 0 ? '-' : '';\n  const abs = Math.abs(Math.round(cents));\n  return sign + Math.floor(abs / 100) + '.' + String(abs % 100).padStart(2, '0');\n}\n\nfunction propVal(prop) {\n  if (prop && typeof prop === 'object' && 'value' in prop) return prop.value;\n  return prop;\n}\n\nconst defaultIncludedUnits = Math.max(0, Math.round(Number(policy.default_included_credits ?? 100000)));\nconst tier1CapUnits = Math.max(1000, Math.round(Number(policy.tier1_overage_cap_units ?? 100000)));\nconst tier2CapUnits = Math.max(tier1CapUnits + 1000, Math.round(Number(policy.tier2_overage_cap_units ?? 500000)));\nconst tier1RateCentsPer1k = Math.max(1, Math.round(Number(policy.tier1_cents_per_1k_units ?? 80)));\nconst tier2RateCentsPer1k = Math.max(1, Math.round(Number(policy.tier2_cents_per_1k_units ?? 60)));\nconst tier3RateCentsPer1k = Math.max(1, Math.round(Number(policy.tier3_cents_per_1k_units ?? 40)));\nconst warningPct = Math.max(50, Math.min(100, Number(policy.wallet_warning_pct ?? 85)));\nconst spikeMultiplier = Math.max(2, Number(policy.spike_anomaly_multiplier ?? 3));\n\nreturn items.map((item, idx) => {\n  const trigRaw = (rawInputs[idx] && rawInputs[idx].json)\n    ? rawInputs[idx].json\n    : ((rawInputs[0] && rawInputs[0].json) ? rawInputs[0].json : (item.json || {}));\n  const trig = (trigRaw.body && typeof trigRaw.body === 'object' && !trigRaw.type) ? trigRaw.body : trigRaw;\n  const headers = (trigRaw.headers && typeof trigRaw.headers === 'object') ? trigRaw.headers : {};\n\n  const wRow = (walletRows[idx] && walletRows[idx].json)\n    ? walletRows[idx].json\n    : ((walletRows[0] && walletRows[0].json) ? walletRows[0].json : (item.json || {}));\n  const hsProps = (hsNodes[idx] && hsNodes[idx].json && hsNodes[idx].json.properties)\n    ? hsNodes[idx].json.properties\n    : ((hsNodes[0] && hsNodes[0].json && hsNodes[0].json.properties) ? hsNodes[0].json.properties : {});\n\n  const isStripe = Boolean(trig.type && trig.data && trig.data.object);\n  const stripeObj = isStripe ? trig.data.object : {};\n  const meta = (stripeObj.metadata && typeof stripeObj.metadata === 'object')\n    ? stripeObj.metadata\n    : ((trig.metadata && typeof trig.metadata === 'object') ? trig.metadata : {});\n\n  const isInternalOverageLoop = Boolean(\n    trig.x_finops_internal === true ||\n    String(meta.usage_overage_invoice || '').toLowerCase() === 'true'\n  );\n  const alreadyIngested = Boolean(wRow.already_ingested === true);\n\n  let eventMode = String(trig.event_mode || '').trim().toLowerCase();\n  if (!eventMode) {\n    eventMode = isStripe ? 'grant_prepaid_credits' : 'record_usage_event';\n  }\n\n  const eventId = String(\n    headers['idempotency-key'] || headers['Idempotency-Key'] ||\n    trig.event_id || (isStripe ? ('GRANT-' + (stripeObj.id || '')) : '')\n  ).trim();\n\n  const stripeCustomerId = String(\n    stripeObj.customer || trig.stripe_customer_id || wRow.stripe_customer_id || 'cus_enterprise_01'\n  ).trim();\n  const customerId = String(\n    meta.customer_id || trig.customer_id || wRow.customer_id || stripeCustomerId\n  ).trim();\n  const hubspotDealId = String(\n    meta.hubspot_deal_id || trig.hubspot_deal_id || wRow.hubspot_deal_id ||\n    (hsNodes[0] && hsNodes[0].json && (hsNodes[0].json.dealId || hsNodes[0].json.id)) || '0'\n  ).trim();\n  const customerName = String(\n    propVal(hsProps.dealname) || stripeObj.customer_name || wRow.customer_name || trig.customer_name || 'Enterprise SaaS Account'\n  ).trim();\n  const metricCode = String(trig.metric_code || meta.metric_code || 'ai_compute_tokens_1k').trim();\n\n  let rawUnits = 0;\n  if (isStripe) {\n    const metaCredits = Number(meta.prepaid_credits_units || 0);\n    if (metaCredits > 0) {\n      rawUnits = Math.round(metaCredits);\n    } else {\n      const paidCents = Math.max(0, Math.round(Number(stripeObj.amount_paid ?? stripeObj.amount ?? 0)));\n      rawUnits = paidCents > 0 ? Math.max(defaultIncludedUnits, Math.round((paidCents / 100) * 1000)) : 0;\n    }\n  } else {\n    rawUnits = Math.max(0, Math.round(Number(trig.units_amount ?? trig.units_consumed ?? 0)));\n  }\n\n  const hasExistingWallet = Boolean(wRow.wallet_exists === true || wRow.granted_credits_units !== undefined);\n  const priorGrantedUnits = Math.max(\n    0,\n    Math.round(Number(\n      wRow.granted_credits_units ??\n      trig.prior_granted_units ??\n      (trig.prior_wallet_balance_units !== undefined ? Number(trig.prior_wallet_balance_units) : defaultIncludedUnits)\n    ))\n  );\n  const priorRemainingUnits = Math.max(\n    0,\n    Math.round(Number(\n      wRow.remaining_credits_units ??\n      trig.prior_wallet_balance_units ??\n      (hasExistingWallet ? 0 : priorGrantedUnits)\n    ))\n  );\n  const priorConsumedWalletUnits = Math.max(\n    0,\n    Math.round(Number(wRow.consumed_wallet_units ?? Math.max(0, priorGrantedUnits - priorRemainingUnits)))\n  );\n  const priorCumulativeOverageUnits = Math.max(\n    0,\n    Math.round(Number(wRow.cumulative_overage_units ?? trig.prior_cycle_overage_units ?? 0))\n  );\n  const priorUnbilledOverageCents = Math.max(\n    0,\n    Math.round(Number(wRow.unbilled_overage_cents ?? 0))\n  );\n  const baselineAvgUnits = Math.max(1000, Math.round(Number(wRow.avg_event_units ?? 10000)));\n\n  let routeClass = 'COVERED_WALLET_BURN';\n  let skipReason = '';\n  let walletDrawnUnits = 0;\n  let newOverageUnits = 0;\n  let tier1SliceUnits = 0;\n  let tier2SliceUnits = 0;\n  let tier3SliceUnits = 0;\n  let graduatedOverageCents = 0;\n  let newGrantedUnits = priorGrantedUnits;\n  let newConsumedWalletUnits = priorConsumedWalletUnits;\n  let newRemainingUnits = priorRemainingUnits;\n  let newCumulativeOverageUnits = priorCumulativeOverageUnits;\n  let newUnbilledOverageCents = priorUnbilledOverageCents;\n  let spikeFlagged = false;\n\n  if (isInternalOverageLoop) {\n    routeClass = 'DUPLICATE_OR_LOOP_SKIP';\n    skipReason = 'internal_overage_invoice_loop_guard';\n  } else if (alreadyIngested) {\n    routeClass = 'DUPLICATE_OR_LOOP_SKIP';\n    skipReason = 'duplicate_idempotency_key';\n  } else if (!eventId || rawUnits <= 0) {\n    routeClass = 'DUPLICATE_OR_LOOP_SKIP';\n    skipReason = !eventId ? 'missing_event_id' : 'zero_units';\n  } else if (eventMode === 'grant_prepaid_credits') {\n    routeClass = 'PREPAID_CREDIT_TOP_UP';\n    newGrantedUnits = hasExistingWallet ? (priorGrantedUnits + rawUnits) : rawUnits;\n    newRemainingUnits = hasExistingWallet ? (priorRemainingUnits + rawUnits) : rawUnits;\n    newConsumedWalletUnits = hasExistingWallet ? priorConsumedWalletUnits : 0;\n  } else {\n    walletDrawnUnits = Math.min(priorRemainingUnits, rawUnits);\n    newOverageUnits = rawUnits - walletDrawnUnits;\n    if ((walletDrawnUnits + newOverageUnits) !== rawUnits) {\n      throw new Error('Prepaid credit burn-down conservation violation');\n    }\n\n    newConsumedWalletUnits = priorConsumedWalletUnits + walletDrawnUnits;\n    newRemainingUnits = priorRemainingUnits - walletDrawnUnits;\n\n    if (newOverageUnits > 0) {\n      const startOv = priorCumulativeOverageUnits;\n      const endOv = priorCumulativeOverageUnits + newOverageUnits;\n\n      tier1SliceUnits = Math.max(0, Math.min(endOv, tier1CapUnits) - Math.min(startOv, tier1CapUnits));\n      tier2SliceUnits = Math.max(0, Math.min(endOv, tier2CapUnits) - Math.max(startOv, tier1CapUnits));\n      tier3SliceUnits = Math.max(0, endOv - Math.max(startOv, tier2CapUnits));\n\n      if ((tier1SliceUnits + tier2SliceUnits + tier3SliceUnits) !== newOverageUnits) {\n        throw new Error('Graduated overage tier slice invariant violation');\n      }\n\n      const rawMilliCents =\n        (tier1SliceUnits * tier1RateCentsPer1k) +\n        (tier2SliceUnits * tier2RateCentsPer1k) +\n        (tier3SliceUnits * tier3RateCentsPer1k);\n      graduatedOverageCents = Math.round(rawMilliCents / 1000);\n      newCumulativeOverageUnits = endOv;\n      newUnbilledOverageCents = priorUnbilledOverageCents + graduatedOverageCents;\n    }\n\n    spikeFlagged = rawUnits >= (baselineAvgUnits * spikeMultiplier) && rawUnits >= 25000;\n    const burnPctAfter = newGrantedUnits > 0\n      ? Number(((newConsumedWalletUnits * 100) / newGrantedUnits).toFixed(2))\n      : 100;\n\n    if (newOverageUnits > 0 || burnPctAfter >= warningPct || spikeFlagged) {\n      routeClass = 'OVERAGE_OR_EXPANSION_ALERT';\n    } else {\n      routeClass = 'COVERED_WALLET_BURN';\n    }\n  }\n\n  const walletBurnPct = newGrantedUnits > 0\n    ? Number(((newConsumedWalletUnits * 100) / newGrantedUnits).toFixed(2))\n    : (newCumulativeOverageUnits > 0 ? 100 : 0);\n  const billingPeriodMonth = new Date().toISOString().slice(0, 7);\n\n  return {\n    json: {\n      route_class: routeClass,\n      skip_reason: skipReason,\n      event_id: eventId,\n      event_mode: eventMode,\n      billing_period_month: billingPeriodMonth,\n      customer_id: customerId,\n      customer_name: customerName,\n      stripe_customer_id: stripeCustomerId,\n      hubspot_deal_id: hubspotDealId,\n      metric_code: metricCode,\n      raw_units: rawUnits,\n      wallet_drawn_units: walletDrawnUnits,\n      overage_units: newOverageUnits,\n      tier1_overage_slice_units: tier1SliceUnits,\n      tier2_overage_slice_units: tier2SliceUnits,\n      tier3_overage_slice_units: tier3SliceUnits,\n      graduated_overage_cents: graduatedOverageCents,\n      graduated_overage_formatted: centsToFixed(graduatedOverageCents),\n      granted_credits_units: newGrantedUnits,\n      consumed_wallet_units: newConsumedWalletUnits,\n      remaining_credits_units: newRemainingUnits,\n      wallet_burn_pct: walletBurnPct,\n      cumulative_overage_units: newCumulativeOverageUnits,\n      unbilled_overage_cents: newUnbilledOverageCents,\n      unbilled_overage_formatted: centsToFixed(newUnbilledOverageCents),\n      spike_flagged: spikeFlagged,\n      billing_slack_channel: String(policy.billing_slack_channel || '#finops-usage-billing'),\n      ops_finops_cfo_email: String(policy.ops_finops_cfo_email || '<your-finops-cfo-email>')\n    },\n    pairedItem: { item: idx }\n  };\n});"
+      },
+      "id": "cfeaf664-26bb-4126-afcf-a02a39c350d0",
+      "name": "Compute Prepaid Burn Down & Graduated Overage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "57cee156-f245-429e-a341-5b9df4e9afbd",
+              "leftValue": "={{ $json.route_class }}",
+              "rightValue": "DUPLICATE_OR_LOOP_SKIP",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f22bce47-a5d5-49a8-b364-2451b080aae0",
+      "name": "Filter Valid Metering Events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8c821cc6-566a-42f1-947c-134c817a0dee",
+      "name": "Skip Zero Or Duplicate Usage Event",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "saas_usage_metering_ledger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.event_id }}",
+            "customer_id": "={{ $json.customer_id }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "metric_code": "={{ $json.metric_code }}",
+            "raw_units": "={{ $json.raw_units }}",
+            "wallet_drawn_units": "={{ $json.wallet_drawn_units }}",
+            "overage_units": "={{ $json.overage_units }}",
+            "graduated_overage_usd": "={{ $json.graduated_overage_formatted }}",
+            "wallet_burn_pct": "={{ $json.wallet_burn_pct }}"
+          },
+          "matchingColumns": [
+            "event_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "ad52f8dc-225a-4e7b-a423-01823359736b",
+      "name": "Append Usage Burn Row To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Valid Metering Events').first().json.billing_slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'SaaS Usage Event Logged: ' + $('Filter Valid Metering Events').first().json.customer_name + ' | Consumed: ' + $('Filter Valid Metering Events').first().json.raw_units + ' units (Wallet Burn: ' + $('Filter Valid Metering Events').first().json.wallet_burn_pct + '% | Overage: USD ' + $('Filter Valid Metering Events').first().json.graduated_overage_formatted + ').' }}",
+        "otherOptions": {}
+      },
+      "id": "7d83bf9c-ed06-4ee6-8f61-6e59d09e973e",
+      "name": "Post Slack Usage & Overage Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "Usage Telemetry Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Usage Metering & Tier Pricing Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant Usage & Credit Burn Simulator": {
+      "main": [
+        [
+          {
+            "node": "Set Usage Metering & Tier Pricing Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Usage Metering & Tier Pricing Policy": {
+      "main": [
+        [
+          {
+            "node": "Compute Prepaid Burn Down & Graduated Overage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Prepaid Burn Down & Graduated Overage": {
+      "main": [
+        [
+          {
+            "node": "Filter Valid Metering Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid Metering Events": {
+      "main": [
+        [
+          {
+            "node": "Append Usage Burn Row To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Zero Or Duplicate Usage Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Usage Burn Row To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Post Slack Usage & Overage Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
