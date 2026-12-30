@@ -1,0 +1,379 @@
+{
+  "name": "B2B AR Credit-Hold & FIFO Cash Application Starter Lite",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B AR Credit-Hold & FIFO Cash Application Starter (Lite Edition)\n\nCapture wire/ACH webhooks or 30-second simulator runs, allocate integer-cent FIFO invoice payments, evaluate credit-limit utilization, log to Google Sheets, and alert FinOps in Slack.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "48670e28-247b-43db-bafe-3ee8a5fcf5bf",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ACH Remittance Intake & FIFO Credit Engine\n\nCaptures wire remittances or simulator runs and computes FIFO cash allocation and credit utilization.",
+        "height": 480,
+        "width": 672,
+        "color": 7
+      },
+      "id": "957e8f41-66c6-4bf2-9117-57738ed7d562",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Sheets AR Ledger & Slack Alert\n\nLogs applied cash and credit-hold flags to Google Sheets and alerts FinOps in Slack.",
+        "height": 496,
+        "width": 672,
+        "color": 7
+      },
+      "id": "be4856e1-d5f5-46d6-aee9-28d88c945d92",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "v1/ar-cash-remittance",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "46560e96-149c-4e60-a4fa-e49c989ea169",
+      "name": "ACH & Wire Remittance Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "318608e3-6d4b-4643-a3ff-24515d1bdf52"
+    },
+    {
+      "parameters": {
+        "path": "b2b-ar-cash-app-credit-hold-simulator",
+        "formTitle": "B2B FIFO Cash Application & Credit-Hold Simulator",
+        "formDescription": "Simulate multi-invoice wire/ACH payments, unapplied suspense cash, or over-limit / 60-day past-due HubSpot credit holds in 30 seconds.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "payment_reference",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "account_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "company_name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "received_amount_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "open_ar_balance_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "credit_limit_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "max_days_past_due",
+              "fieldType": "number",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "remittance_memo",
+              "fieldType": "text",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0e1ce64c-9168-49ae-bcdd-6f040e841a25",
+      "name": "Instant Cash App & Credit Hold Simulator",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "122ea9a2-25a3-4e1d-955d-a50baf409b0c"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "arp-1",
+              "name": "default_credit_limit_cents",
+              "value": 5000000,
+              "type": "number"
+            },
+            {
+              "id": "arp-2",
+              "name": "credit_hold_past_due_days",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "arp-3",
+              "name": "qbo_realm_id",
+              "value": "<your-quickbooks-realm-id>",
+              "type": "string"
+            },
+            {
+              "id": "arp-4",
+              "name": "ar_cfo_email",
+              "value": "<your-credit-controller-email>",
+              "type": "string"
+            },
+            {
+              "id": "arp-5",
+              "name": "ar_slack_channel",
+              "value": "#finops-ar-collections",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9cc512eb-7c21-4381-b555-2ead75b0c44d",
+      "name": "Set AR Credit & Cash App Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst polNodes = $('Set AR Credit & Cash App Policy').all();\nconst pol = (polNodes[0] && polNodes[0].json) ? polNodes[0].json : {};\nlet rawTriggers = [];\nfor (const src of ['ACH & Wire Remittance Webhook', 'Stripe B2B Invoice Payment Trigger', 'Instant Cash App & Credit Hold Simulator']) {\ntry {\nconst arr = $(src).all();\nif (arr && arr.length) { rawTriggers = arr; break; }\n} catch (e) {}\n}\nlet qboCustomers = [];\ntry { qboCustomers = $('Lookup QuickBooks Customer Balance').all(); } catch (e) {}\nlet hsCompanies = [];\ntry { hsCompanies = $('Lookup HubSpot Account Credit Status').all(); } catch (e) {}\nfunction centsFmt(c) {\nconst s = c < 0 ? '-' : '';\nconst a = Math.abs(Math.round(c));\nreturn s + Math.floor(a / 100) + '.' + String(a % 100).padStart(2, '0');\n}\nreturn items.map((item, idx) => {\nconst db = item.json || {};\nconst raw = (rawTriggers[idx] && rawTriggers[idx].json) ? rawTriggers[idx].json : ((rawTriggers[0] && rawTriggers[0].json) ? rawTriggers[0].json : db);\nconst body = (raw.body && typeof raw.body === 'object') ? raw.body : raw;\nconst qboC = (qboCustomers[0] && qboCustomers[0].json) ? qboCustomers[0].json : {};\nconst hsC = (hsCompanies[0] && hsCompanies[0].json) ? hsCompanies[0].json : {};\nconst isStripe = Boolean(body.type && body.data && body.data.object);\nconst stObj = isStripe ? body.data.object : {};\nconst isLoop = Boolean(body.x_ar_internal === true || (stObj.metadata && stObj.metadata.ar_cash_applied === 'true'));\nconst eventMode = String(body.event_mode || (isStripe ? 'CASH_RECEIPT' : 'CASH_RECEIPT')).trim().toUpperCase();\nconst paymentRef = String(body.payment_reference || stObj.id || '').trim();\nconst accountId = String(body.account_id || stObj.customer || db.account_id || '').trim();\nconst companyName = String(body.company_name || qboC.DisplayName || db.company_name || 'B2B Account').trim();\nconst qboCustomerId = String(body.qbo_customer_id || qboC.Id || db.qbo_customer_id || '1').trim();\nconst hubspotCompanyId = String(body.hubspot_company_id || hsC.companyId || db.hubspot_company_id || '').trim();\nconst receivedCents = Math.max(0, Math.round(Number(body.received_amount_cents ?? stObj.amount_paid ?? stObj.amount_received ?? 0)));\nconst newOrderRequestCents = Math.max(0, Math.round(Number(body.new_order_amount_cents ?? 0)));\nconst creditLimitCents = Math.max(100000, Math.round(Number(db.credit_limit_cents ?? body.credit_limit_cents ?? pol.default_credit_limit_cents ?? 5000000)));\nconst priorOpenArCents = Math.max(0, Math.round(Number(db.open_ar_balance_cents ?? body.open_ar_balance_cents ?? 0)));\nconst maxDaysPastDue = Math.max(0, Math.round(Number(db.max_days_past_due ?? body.max_days_past_due ?? 0)));\nconst wasOnCreditHold = Boolean(db.is_on_credit_hold === true || String(body.was_on_credit_hold || '').toLowerCase() === 'true');\nlet openInvoices = [];\nif (Array.isArray(db.open_invoices_json) && db.open_invoices_json.length) {\nopenInvoices = db.open_invoices_json;\n} else if (Array.isArray(body.open_invoices) && body.open_invoices.length) {\nopenInvoices = body.open_invoices;\n} else if (priorOpenArCents > 0) {\nopenInvoices = [{ qbo_invoice_id: String(body.target_invoice_id || '101'), invoice_number: String(body.remittance_invoice_no || 'INV-101'), open_cents: priorOpenArCents, due_date: new Date().toISOString().slice(0, 10) }];\n}\nconst memoHint = String(body.remittance_memo || body.remittance_invoice_no || '').toUpperCase();\nconst sortedInvoices = [...openInvoices].sort((a, b) => {\nconst aHit = memoHint && String(a.invoice_number || '').toUpperCase() && memoHint.includes(String(a.invoice_number || '').toUpperCase()) ? 0 : 1;\nconst bHit = memoHint && String(b.invoice_number || '').toUpperCase() && memoHint.includes(String(b.invoice_number || '').toUpperCase()) ? 0 : 1;\nif (aHit !== bHit) return aHit - bHit;\nreturn String(a.due_date || '').localeCompare(String(b.due_date || ''));\n});\nlet remainingCashCents = receivedCents;\nconst allocatedLines = [];\nlet appliedTotalCents = 0;\nfor (const inv of sortedInvoices) {\nif (remainingCashCents <= 0) break;\nconst openAmt = Math.max(0, Math.round(Number(inv.open_cents ?? 0)));\nif (openAmt <= 0) continue;\nconst alloc = Math.min(remainingCashCents, openAmt);\nremainingCashCents -= alloc;\nappliedTotalCents += alloc;\nallocatedLines.push({\nqbo_invoice_id: String(inv.qbo_invoice_id || '101'),\ninvoice_number: String(inv.invoice_number || 'INV-101'),\napplied_cents: alloc,\napplied_usd: Number(centsFmt(alloc)),\nremaining_invoice_cents: openAmt - alloc\n});\n}\nconst unappliedSuspenseCents = remainingCashCents;\nconst updatedOpenArCents = Math.max(0, priorOpenArCents - appliedTotalCents) + newOrderRequestCents;\nconst creditUtilizationPct = Number(((updatedOpenArCents * 100) / creditLimitCents).toFixed(2));\nconst holdDaysThreshold = Math.max(15, Number(pol.credit_hold_past_due_days ?? 60));\nconst triggersCreditHold = Boolean(\nupdatedOpenArCents > creditLimitCents ||\n(updatedOpenArCents > 0 && maxDaysPastDue >= holdDaysThreshold && appliedTotalCents < priorOpenArCents)\n);\nconst autoReleaseCreditHold = Boolean(wasOnCreditHold && !triggersCreditHold && updatedOpenArCents <= Math.round(creditLimitCents * 0.9));\nlet routeClass = 'CLEAN_FIFO_CASH_APPLIED';\nif (isLoop || (!paymentRef && eventMode !== 'CREDIT_CHECK') || (!accountId && !companyName)) {\nrouteClass = 'SKIP_EMPTY_OR_LOOP';\n} else if (triggersCreditHold) {\nrouteClass = 'ENFORCE_CREDIT_HOLD_LOCK';\n} else if (unappliedSuspenseCents > 0 && allocatedLines.length === 0) {\nrouteClass = 'UNMATCHED_CASH_SUSPENSE_QUEUE';\n}\nif (allocatedLines.length === 0 && routeClass === 'CLEAN_FIFO_CASH_APPLIED') {\nallocatedLines.push({\nqbo_invoice_id: '101',\ninvoice_number: 'ON_ACCOUNT',\napplied_cents: appliedTotalCents,\napplied_usd: Number(centsFmt(appliedTotalCents)),\nremaining_invoice_cents: 0\n});\n}\nreturn {\njson: {\nroute_class: routeClass,\nevent_mode: eventMode,\npayment_reference: paymentRef || ('CHK-' + accountId),\naccount_id: accountId || 'ACC_DEFAULT',\ncompany_name: companyName,\nqbo_customer_id: qboCustomerId,\nqbo_realm_id: String(pol.qbo_realm_id || '<your-quickbooks-realm-id>'),\nhubspot_company_id: hubspotCompanyId,\nreceived_amount_cents: receivedCents,\nreceived_amount_formatted: centsFmt(receivedCents),\napplied_total_cents: appliedTotalCents,\napplied_total_formatted: centsFmt(appliedTotalCents),\nunapplied_suspense_cents: unappliedSuspenseCents,\nunapplied_suspense_formatted: centsFmt(unappliedSuspenseCents),\nprior_open_ar_cents: priorOpenArCents,\nupdated_open_ar_cents: updatedOpenArCents,\nupdated_open_ar_formatted: centsFmt(updatedOpenArCents),\ncredit_limit_cents: creditLimitCents,\ncredit_limit_formatted: centsFmt(creditLimitCents),\ncredit_utilization_pct: creditUtilizationPct,\nmax_days_past_due: maxDaysPastDue,\ntriggers_credit_hold: triggersCreditHold,\nauto_release_credit_hold: autoReleaseCreditHold,\nallocated_invoice_lines: allocatedLines,\nar_slack_channel: String(pol.ar_slack_channel || '#finops-ar-collections'),\nar_cfo_email: String(pol.ar_cfo_email || '<your-credit-controller-email>')\n},\npairedItem: { item: idx }\n};\n});"
+      },
+      "id": "5ed1c628-7dc8-48a8-999d-c4ce1515c823",
+      "name": "Allocate FIFO Cash & Evaluate Credit Limit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb3ec570-ebb1-4ed1-9a5a-8ff23d5df56a",
+              "leftValue": "={{ $json.route_class }}",
+              "rightValue": "SKIP_EMPTY_OR_LOOP",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "59b91ec0-c848-45de-9e66-4b5568c64e34",
+      "name": "Filter Valid AR Cash & Credit Events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1ef9d652-01fa-4d68-8304-512b608f514f",
+      "name": "Skip Empty AR Payload",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "b2b_ar_credit_ledger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "payment_reference": "={{ $json.payment_reference }}",
+            "account_id": "={{ $json.account_id }}",
+            "company_name": "={{ $json.company_name }}",
+            "applied_total_cents": "={{ $json.applied_total_cents }}",
+            "updated_open_ar_cents": "={{ $json.updated_open_ar_cents }}",
+            "credit_utilization_pct": "={{ $json.credit_utilization_pct }}",
+            "route_class": "={{ $json.route_class }}"
+          },
+          "matchingColumns": [
+            "payment_reference"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "b4d18864-0cef-452f-9cc8-4fbcfa8fbf8e",
+      "name": "Log AR Cash & Credit Verdict To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Valid AR Cash & Credit Events').first().json.ar_slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'B2B AR & Credit Update [' + $('Filter Valid AR Cash & Credit Events').first().json.route_class + ']: ' + $('Filter Valid AR Cash & Credit Events').first().json.company_name + ' (Applied $' + $('Filter Valid AR Cash & Credit Events').first().json.applied_total_formatted + ', Open AR $' + $('Filter Valid AR Cash & Credit Events').first().json.updated_open_ar_formatted + ').' }}",
+        "otherOptions": {}
+      },
+      "id": "b609134e-da45-44e3-995c-f808da71bd0e",
+      "name": "Send Instant Slack AR Credit Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "ACH & Wire Remittance Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set AR Credit & Cash App Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant Cash App & Credit Hold Simulator": {
+      "main": [
+        [
+          {
+            "node": "Set AR Credit & Cash App Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set AR Credit & Cash App Policy": {
+      "main": [
+        [
+          {
+            "node": "Allocate FIFO Cash & Evaluate Credit Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Allocate FIFO Cash & Evaluate Credit Limit": {
+      "main": [
+        [
+          {
+            "node": "Filter Valid AR Cash & Credit Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid AR Cash & Credit Events": {
+      "main": [
+        [
+          {
+            "node": "Log AR Cash & Credit Verdict To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Empty AR Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log AR Cash & Credit Verdict To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Slack AR Credit Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

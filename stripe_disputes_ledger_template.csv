@@ -1,0 +1,2 @@
+dispute_id,charge_id,dispute_reason,dispute_amount_cents,win_probability_score,route_class
+dp_demo_01,ch_demo_01,fraudulent,29000,95,FAST_TRACK_AUTO_STAGE_EVIDENCE

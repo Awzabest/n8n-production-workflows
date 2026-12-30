@@ -1,0 +1,2 @@
+payment_reference,account_id,company_name,applied_total_cents,updated_open_ar_cents,credit_utilization_pct,route_class
+WIRE-901,ACC-10,Horizon BioTech,350000,150000,3.0,CLEAN_FIFO_CASH_APPLIED

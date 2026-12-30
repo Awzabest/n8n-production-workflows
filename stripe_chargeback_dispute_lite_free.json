@@ -1,0 +1,379 @@
+{
+  "name": "Stripe Chargeback & Visa CE 3.0 Defense Starter Lite",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Stripe Chargeback & Visa CE 3.0 Defense Starter (Lite Edition)\n\nCapture live Stripe dispute webhooks or 30-second simulator runs, score Visa CE 3.0 win probability, log cases to Google Sheets, and alert FinOps in Slack.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "8ad66753-312f-402b-9e6b-7cfcfef14582",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stripe Dispute Intake & CE 3.0 Win Scorer\n\nCaptures Stripe disputes or simulator payloads and scores win probability.",
+        "height": 480,
+        "width": 672,
+        "color": 7
+      },
+      "id": "df6563c1-fa7a-4755-b43c-163d3dadc853",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Sheets Dispute Ledger & Slack Alert\n\nLogs actionable disputes to Google Sheets and alerts FinOps in Slack.",
+        "height": 480,
+        "width": 672,
+        "color": 7
+      },
+      "id": "9cdaa365-c292-4162-abfb-37b7efedc612",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "charge.dispute.created",
+          "charge.dispute.updated",
+          "charge.dispute.closed"
+        ]
+      },
+      "id": "eea2830b-c3cf-4350-b131-4d8a500d1b69",
+      "name": "Stripe Dispute Lifecycle Trigger",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "typeVersion": 1,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "3e393747-569c-4dc3-b636-a693f0115875"
+    },
+    {
+      "parameters": {
+        "path": "stripe-chargeback-ce30-simulator",
+        "formTitle": "Stripe Chargeback & Visa CE 3.0 Evidence Simulator",
+        "formDescription": "Simulate fraudulent or product-not-received Stripe chargebacks, Visa CE 3.0 historical IP matches, and Shopify delivery proof in 30 seconds.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "dispute_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "charge_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_email",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "reason",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "dispute_amount_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_purchase_ip",
+              "fieldType": "text",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "prior_undisputed_ip_matches",
+              "fieldType": "number",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "tracking_number",
+              "fieldType": "text",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4e11d6b2-6f41-48e9-95bc-2814a496beab",
+      "name": "Instant Chargeback & CE30 Simulator",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "891d1c89-45e7-49c8-ba8f-82dfedacb7ce"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cbp-1",
+              "name": "min_contest_amount_cents",
+              "value": 2500,
+              "type": "number"
+            },
+            {
+              "id": "cbp-2",
+              "name": "auto_stage_evidence_max_cents",
+              "value": 50000,
+              "type": "number"
+            },
+            {
+              "id": "cbp-3",
+              "name": "stripe_dispute_fee_cents",
+              "value": 1500,
+              "type": "number"
+            },
+            {
+              "id": "cbp-4",
+              "name": "dispute_cfo_email",
+              "value": "<your-risk-controller-email>",
+              "type": "string"
+            },
+            {
+              "id": "cbp-5",
+              "name": "dispute_slack_channel",
+              "value": "#finops-chargebacks",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a145328b-e72e-4f64-8b70-a82da2865581",
+      "name": "Set Chargeback & VAMP Defense Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst polNodes = $('Set Chargeback & VAMP Defense Policy').all();\nconst pol = (polNodes[0] && polNodes[0].json) ? polNodes[0].json : {};\nlet rawTriggers = [];\nfor (const src of ['Stripe Dispute Lifecycle Trigger', 'Instant Chargeback & CE30 Simulator']) {\ntry {\nconst arr = $(src).all();\nif (arr && arr.length) { rawTriggers = arr; break; }\n} catch (e) {}\n}\nlet shopOrders = [];\ntry { shopOrders = $('Lookup Shopify Fulfillment Proof').all(); } catch (e) {}\nlet hsDeals = [];\ntry { hsDeals = $('Lookup HubSpot Signed Contract Deal').all(); } catch (e) {}\nfunction centsFmt(c) {\nconst s = c < 0 ? '-' : '';\nconst a = Math.abs(Math.round(c));\nreturn s + Math.floor(a / 100) + '.' + String(a % 100).padStart(2, '0');\n}\nreturn items.map((item, idx) => {\nconst db = item.json || {};\nconst trig = (rawTriggers[idx] && rawTriggers[idx].json) ? rawTriggers[idx].json : ((rawTriggers[0] && rawTriggers[0].json) ? rawTriggers[0].json : db);\nconst shop = (shopOrders[0] && shopOrders[0].json) ? shopOrders[0].json : {};\nconst hs = (hsDeals[0] && hsDeals[0].json) ? hsDeals[0].json : {};\nconst isStripe = Boolean(trig.type && trig.data && trig.data.object);\nconst dp = isStripe ? trig.data.object : trig;\nconst isLoop = Boolean(trig.x_dispute_internal === true || (dp.metadata && dp.metadata.ce30_synced === 'true'));\nconst eventType = String(trig.type || (dp.dispute_status === 'won' || dp.dispute_status === 'lost' ? 'charge.dispute.closed' : 'charge.dispute.created')).trim();\nconst disputeId = String(dp.id || dp.dispute_id || '').trim();\nconst chargeId = String(dp.charge || dp.charge_id || 'ch_unknown').trim();\nconst customerEmail = String((dp.evidence && dp.evidence.customer_email_address) || dp.customer_email || db.customer_email || '').trim().toLowerCase();\nconst customerName = String((dp.evidence && dp.evidence.customer_name) || dp.customer_name || db.customer_name || 'Cardholder').trim();\nconst reason = String(dp.reason || 'fraudulent').trim().toLowerCase();\nconst disputeStatus = String(dp.status || dp.dispute_status || 'needs_response').trim().toLowerCase();\nconst amountCents = Math.max(0, Math.round(Number(dp.amount ?? dp.dispute_amount_cents ?? 0)));\nconst networkFeeCents = Math.max(0, Math.round(Number(pol.stripe_dispute_fee_cents ?? 1500)));\nconst totalAtRiskCents = amountCents + networkFeeCents;\nconst trackingNumber = String(dp.tracking_number || (shop.fulfillments && shop.fulfillments[0] && shop.fulfillments[0].tracking_number) || db.shipping_tracking_number || '').trim();\nconst carrierName = String(dp.shipping_carrier || (shop.fulfillments && shop.fulfillments[0] && shop.fulfillments[0].tracking_company) || db.shipping_carrier || '').trim();\nconst deliveryStatus = String(dp.delivery_status || (shop.fulfillments && shop.fulfillments[0] && shop.fulfillments[0].shipment_status) || db.delivery_status || '').trim().toLowerCase();\nconst priorUndisputedSameIpCount = Math.max(0, Math.round(Number(db.prior_undisputed_ip_matches ?? dp.prior_undisputed_ip_matches ?? 0)));\nconst activeLoginSessions = Math.max(0, Math.round(Number(db.active_usage_sessions ?? dp.active_usage_sessions ?? 0)));\nconst customerIp = String(db.last_login_ip || dp.customer_purchase_ip || '').trim();\nconst hsContractRef = String((hs.properties && hs.properties.dealname) || hs.dealId || db.contract_reference || '').trim();\nconst qualifiesVisaCe30 = Boolean(reason === 'fraudulent' && priorUndisputedSameIpCount >= 2 && customerIp.length > 0);\nconst hasDeliveryProof = Boolean(trackingNumber.length > 0 && (deliveryStatus === 'delivered' || carrierName.length > 0));\nconst hasSaaSUsageProof = Boolean(activeLoginSessions >= 3 && customerIp.length > 0);\nlet winScore = 20;\nif (qualifiesVisaCe30) winScore += 55;\nif (hasDeliveryProof) winScore += 35;\nif (hasSaaSUsageProof) winScore += 25;\nif (hsContractRef) winScore += 15;\nwinScore = Math.min(99, winScore);\nconst minContestCents = Math.max(0, Math.round(Number(pol.min_contest_amount_cents ?? 2500)));\nconst autoStageMaxCents = Math.max(0, Math.round(Number(pol.auto_stage_evidence_max_cents ?? 50000)));\nconst nowSec = Math.floor(Date.now() / 1000);\nconst dueByUnix = Number(dp.evidence_details && dp.evidence_details.due_by) || Number(dp.due_by_unix) || (nowSec + 7 * 86400);\nconst dueByIso = new Date(dueByUnix * 1000).toISOString().slice(0, 10);\nlet routeClass = 'HIGH_VALUE_CFO_REBUTTAL_QUEUE';\nif (isLoop || !disputeId || amountCents <= 0) {\nrouteClass = 'SKIP_INVALID_OR_LOOP';\n} else if (eventType === 'charge.dispute.closed' || disputeStatus === 'won' || disputeStatus === 'lost') {\nrouteClass = 'CLOSED_OUTCOME_RECONCILIATION';\n} else if (amountCents < minContestCents && winScore < 50) {\nrouteClass = 'LOW_VALUE_UNWINNABLE_ACCEPT';\n} else if (winScore >= 75 && amountCents <= autoStageMaxCents) {\nrouteClass = 'FAST_TRACK_AUTO_STAGE_EVIDENCE';\n}\nconst evidenceFields = [\n{ field_key: 'customer_email_address', field_val: customerEmail || 'verified@customer.example' },\n{ field_key: 'customer_name', field_val: customerName },\n{ field_key: 'customer_purchase_ip', field_val: customerIp || '0.0.0.0' },\n{ field_key: 'shipping_tracking_number', field_val: trackingNumber || 'DIGITAL_SAAS_DELIVERY' },\n{ field_key: 'access_activity_log', field_val: 'Sessions=' + activeLoginSessions + ' | PriorCE30Matches=' + priorUndisputedSameIpCount + ' | Contract=' + (hsContractRef || 'STANDARD_TOS') }\n];\nreturn {\njson: {\nroute_class: routeClass,\nevent_type: eventType,\ndispute_id: disputeId,\ncharge_id: chargeId,\ncustomer_email: customerEmail,\ncustomer_name: customerName,\ndispute_reason: reason,\ndispute_status: disputeStatus,\ndispute_amount_cents: amountCents,\ndispute_amount_formatted: centsFmt(amountCents),\nnetwork_fee_cents: networkFeeCents,\ntotal_at_risk_cents: totalAtRiskCents,\ntotal_at_risk_formatted: centsFmt(totalAtRiskCents),\nqualifies_visa_ce30: qualifiesVisaCe30,\nprior_undisputed_ip_matches: priorUndisputedSameIpCount,\nactive_usage_sessions: activeLoginSessions,\ncustomer_purchase_ip: customerIp,\nshipping_tracking_number: trackingNumber,\nshipping_carrier: carrierName,\nhas_delivery_proof: hasDeliveryProof,\nhubspot_contract_ref: hsContractRef,\nwin_probability_score: winScore,\nevidence_due_date: dueByIso,\nevidence_fields: evidenceFields,\ndispute_slack_channel: String(pol.dispute_slack_channel || '#finops-chargebacks'),\ndispute_cfo_email: String(pol.dispute_cfo_email || '<your-risk-controller-email>')\n},\npairedItem: { item: idx }\n};\n});"
+      },
+      "id": "1c063647-ebba-4933-af88-6f3ffd8ff019",
+      "name": "Evaluate Visa CE30 & Chargeback Win Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f01ef58-b82e-412d-b9a3-a1f7318da0c9",
+              "leftValue": "={{ $json.route_class }}",
+              "rightValue": "SKIP_INVALID_OR_LOOP",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e3078d9d-44a5-4343-8010-96917b6dfa8c",
+      "name": "Filter Actionable Stripe Disputes",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e77756b5-d069-4378-b34e-fff3d5ec4b21",
+      "name": "Skip Invalid Dispute Payload",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "stripe_disputes_ledger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "dispute_id": "={{ $json.dispute_id }}",
+            "charge_id": "={{ $json.charge_id }}",
+            "dispute_reason": "={{ $json.dispute_reason }}",
+            "dispute_amount_cents": "={{ $json.dispute_amount_cents }}",
+            "win_probability_score": "={{ $json.win_probability_score }}",
+            "route_class": "={{ $json.route_class }}"
+          },
+          "matchingColumns": [
+            "dispute_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "eb3ceb62-1e9f-4440-bb9c-981ecac1ebad",
+      "name": "Log Stripe Dispute To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Actionable Stripe Disputes').first().json.dispute_slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'Stripe Chargeback Triage [' + $('Filter Actionable Stripe Disputes').first().json.dispute_id + ']: $' + $('Filter Actionable Stripe Disputes').first().json.dispute_amount_formatted + ' (Win Score ' + $('Filter Actionable Stripe Disputes').first().json.win_probability_score + '%).' }}",
+        "otherOptions": {}
+      },
+      "id": "5fe06de0-bbd1-472f-a0ca-8b1d9d84f002",
+      "name": "Send Instant Slack Chargeback Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "Stripe Dispute Lifecycle Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Chargeback & VAMP Defense Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant Chargeback & CE30 Simulator": {
+      "main": [
+        [
+          {
+            "node": "Set Chargeback & VAMP Defense Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Chargeback & VAMP Defense Policy": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Visa CE30 & Chargeback Win Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Visa CE30 & Chargeback Win Score": {
+      "main": [
+        [
+          {
+            "node": "Filter Actionable Stripe Disputes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Actionable Stripe Disputes": {
+      "main": [
+        [
+          {
+            "node": "Log Stripe Dispute To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Invalid Dispute Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Stripe Dispute To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Slack Chargeback Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
