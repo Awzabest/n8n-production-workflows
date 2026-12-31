@@ -1,0 +1,379 @@
+{
+  "name": "Shopify 3PL Landed-Cost & Margin Starter Lite",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Shopify 3PL Landed-Cost & Tariff Margin Guard Starter (Lite Edition)\n\nCapture 3PL warehouse receipts, calculate FOB + freight + customs tariff unit COGS and gross margin %, log to Google Sheets, and alert Ops in Slack.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "1078fb6e-2ef0-49f8-817c-f34f5d65c189",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3PL Receipt Intake & Landed COGS Calculator\n\nCaptures 3PL receipts or simulator runs and computes landed unit COGS.",
+        "height": 464,
+        "width": 672,
+        "color": 7
+      },
+      "id": "beb81ffa-19ea-4e01-837f-354cb7be59f7",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Sheets COGS Ledger & Ops Slack Alert\n\nLogs SKU landed COGS and gross margin % to Sheets and alerts Slack.",
+        "height": 480,
+        "width": 672,
+        "color": 7
+      },
+      "id": "0d76d66f-3ffc-4954-8c83-dd4385a9f77f",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "v1/3pl-warehouse-landed-receipt",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "831adcff-f973-49f8-8d59-e564516e1528",
+      "name": "3PL Receipt & Customs Freight Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "4a9aa37d-8f67-4330-b583-80396eb5bceb"
+    },
+    {
+      "parameters": {
+        "path": "shopify-3pl-landed-cost-eoq-simulator",
+        "formTitle": "3PL Customs/Freight Landed-Cost & Margin Erosion Simulator",
+        "formDescription": "Simulate a 3PL container receipt with factory FOB, ocean freight, and customs tariff bps to calculate weighted COGS and QuickBooks landed bills in 30 seconds.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "receipt_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "sku_code",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "received_units",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "unit_fob_cost_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "freight_total_cents",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customs_tariff_bps",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "retail_price_cents",
+              "fieldType": "number",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4087782a-76d2-492b-870a-8447b457c1ee",
+      "name": "Instant 3PL Landed Cost & EOQ Simulator",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "2b732d4c-1e71-468b-91d2-918a737e64f2"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sc-1",
+              "name": "min_gross_margin_bps",
+              "value": 3500,
+              "type": "number"
+            },
+            {
+              "id": "sc-2",
+              "name": "safety_stock_days",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "sc-3",
+              "name": "qbo_realm_id",
+              "value": "<your-quickbooks-realm-id>",
+              "type": "string"
+            },
+            {
+              "id": "sc-4",
+              "name": "qbo_inventory_asset_account_id",
+              "value": "81",
+              "type": "string"
+            },
+            {
+              "id": "sc-5",
+              "name": "coo_email",
+              "value": "<your-coo-supply-chain-email>",
+              "type": "string"
+            },
+            {
+              "id": "sc-6",
+              "name": "ops_slack_channel",
+              "value": "#ops-3pl-inventory",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2c3ea833-0308-492d-a8a0-ed145bc9bc6e",
+      "name": "Set 3PL Margin & Reorder Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst polNodes = $('Set 3PL Margin & Reorder Policy').all();\nconst pol = (polNodes[0] && polNodes[0].json) ? polNodes[0].json : {};\nlet rawTriggers = [];\nfor (const src of ['3PL Receipt & Customs Freight Webhook', 'Shopify Paid Order Velocity Trigger', 'Instant 3PL Landed Cost & EOQ Simulator']) {\ntry {\nconst arr = $(src).all();\nif (arr && arr.length) { rawTriggers = arr; break; }\n} catch (e) {}\n}\nlet shopProdNodes = [];\ntry { shopProdNodes = $('Lookup Shopify Product By Exact ID').all(); } catch (e) {}\nfunction centsFmt(c) {\nconst s = c < 0 ? '-' : '';\nconst a = Math.abs(Math.round(c));\nreturn s + Math.floor(a / 100) + '.' + String(a % 100).padStart(2, '0');\n}\nreturn items.map((item, idx) => {\nconst db = item.json || {};\nconst trig = (rawTriggers[idx] && rawTriggers[idx].json) ? rawTriggers[idx].json : ((rawTriggers[0] && rawTriggers[0].json) ? rawTriggers[0].json : db);\nconst body = (trig.body && typeof trig.body === 'object') ? trig.body : trig;\nconst shopProd = (shopProdNodes[0] && shopProdNodes[0].json) ? shopProdNodes[0].json : {};\nconst isShopifyOrder = Boolean(Array.isArray(body.line_items) && body.line_items.length > 0 && !body.receipt_id);\nconst firstLine = isShopifyOrder ? body.line_items[0] : {};\nconst firstVariant = (Array.isArray(shopProd.variants) && shopProd.variants[0]) ? shopProd.variants[0] : {};\nconst isLoop = Boolean(body.x_3pl_internal === true);\nconst skuCode = String(body.sku_code || firstLine.sku || firstVariant.sku || db.sku_code || '').trim().toUpperCase();\nconst productTitle = String(body.product_title || firstLine.title || shopProd.title || db.product_title || skuCode || 'SKU Item').trim();\nconst receiptId = String(body.receipt_id || (isShopifyOrder ? ('ORD-' + String(body.id || '0')) : '')).trim();\nconst qboVendorId = String(body.qbo_vendor_id || db.qbo_vendor_id || '1').trim();\nconst supplierEmail = String(body.supplier_email || db.supplier_email || '<your-supplier-desk-email>').trim();\nconst retailPriceCents = Math.max(0, Math.round(Number(\nbody.retail_price_cents ??\n(firstLine.price ? Number(firstLine.price) * 100 : undefined) ??\n(firstVariant.price ? Number(firstVariant.price) * 100 : undefined) ??\ndb.retail_price_cents ?? 0\n)));\nconst priorOnHand = Math.max(0, Math.round(Number(db.on_hand_units ?? body.prior_on_hand_units ?? 0)));\nconst priorUnitLandedCents = Math.max(0, Math.round(Number(db.weighted_landed_cogs_cents ?? body.prior_landed_cogs_cents ?? 0)));\nconst dailyVelocity = Math.max(1, Number(db.daily_sales_velocity ?? body.daily_sales_velocity ?? 5));\nconst leadTimeDays = Math.max(1, Math.round(Number(db.supplier_lead_time_days ?? body.supplier_lead_time_days ?? 21)));\nconst soldUnits = isShopifyOrder ? Math.max(1, Math.round(Number(firstLine.quantity ?? 1))) : 0;\nconst receivedUnits = !isShopifyOrder ? Math.max(0, Math.round(Number(body.received_units ?? 0))) : 0;\nconst unitFactoryFobCents = Math.max(0, Math.round(Number(body.unit_fob_cost_cents ?? priorUnitLandedCents)));\nconst shipmentFreightCents = Math.max(0, Math.round(Number(body.freight_total_cents ?? 0)));\nconst customsDutyBps = Math.max(0, Math.round(Number(body.customs_tariff_bps ?? 0)));\nconst drayageHandlingCents = Math.max(0, Math.round(Number(body.handling_fees_cents ?? 0)));\nconst totalFobCents = receivedUnits * unitFactoryFobCents;\nconst totalDutyCents = Math.round((totalFobCents * customsDutyBps) / 10000);\nconst totalShipmentLandedCents = totalFobCents + shipmentFreightCents + totalDutyCents + drayageHandlingCents;\nconst receiptUnitLandedCents = receivedUnits > 0 ? Math.round(totalShipmentLandedCents / receivedUnits) : priorUnitLandedCents;\nconst newOnHandUnits = Math.max(0, priorOnHand + receivedUnits - soldUnits);\nconst weightedLandedCogsCents = (receivedUnits > 0 && (priorOnHand + receivedUnits) > 0)\n? Math.round(((priorOnHand * (priorUnitLandedCents || receiptUnitLandedCents)) + (receivedUnits * receiptUnitLandedCents)) / (priorOnHand + receivedUnits))\n: (priorUnitLandedCents || receiptUnitLandedCents);\nconst grossMarginCents = retailPriceCents - weightedLandedCogsCents;\nconst grossMarginBps = retailPriceCents > 0 ? Math.round((grossMarginCents * 10000) / retailPriceCents) : 0;\nconst grossMarginPct = Number((grossMarginBps / 100).toFixed(2));\nconst minTargetMarginBps = Math.max(500, Math.round(Number(pol.min_gross_margin_bps ?? 3500)));\nconst safetyBufferDays = Math.max(3, Math.round(Number(pol.safety_stock_days ?? 10)));\nconst reorderPointUnits = Math.ceil(dailyVelocity * (leadTimeDays + safetyBufferDays));\nconst daysOfSupply = Number((newOnHandUnits / dailyVelocity).toFixed(1));\nlet routeClass = 'VELOCITY_STOCK_SYNC_ONLY';\nif (isLoop || !skuCode || (!receiptId && !isShopifyOrder)) {\nrouteClass = 'SKIP_INVALID_OR_LOOP';\n} else if (receivedUnits > 0 && retailPriceCents > 0 && grossMarginBps < minTargetMarginBps) {\nrouteClass = 'TARIFF_MARGIN_EROSION_ALERT';\n} else if (receivedUnits > 0 && totalShipmentLandedCents > 0) {\nrouteClass = 'POST_3PL_LANDED_COST_BILL';\n}\nconst cogsAcct = String(pol.qbo_inventory_asset_account_id || '81');\nconst landedCostComponents = [\n{ component_type: 'FACTORY_FOB_INVENTORY', amount_cents: totalFobCents, amount_usd: Number(centsFmt(totalFobCents)), account_id: cogsAcct },\n{ component_type: 'OCEAN_AIR_3PL_FREIGHT', amount_cents: shipmentFreightCents, amount_usd: Number(centsFmt(shipmentFreightCents)), account_id: cogsAcct },\n{ component_type: 'CUSTOMS_TARIFF_AND_DRAYAGE', amount_cents: totalDutyCents + drayageHandlingCents, amount_usd: Number(centsFmt(totalDutyCents + drayageHandlingCents)), account_id: cogsAcct }\n].filter((c) => c.amount_cents > 0);\nif (landedCostComponents.length === 0) {\nlandedCostComponents.push({ component_type: 'INVENTORY_SYNC', amount_cents: 0, amount_usd: 0, account_id: cogsAcct });\n}\nreturn {\njson: {\nroute_class: routeClass,\nreceipt_id: receiptId || ('SYNC-' + skuCode),\nsku_code: skuCode || 'UNSET_SKU',\nproduct_title: productTitle,\nqbo_vendor_id: qboVendorId,\nqbo_realm_id: String(pol.qbo_realm_id || '<your-quickbooks-realm-id>'),\nsupplier_email: supplierEmail,\nreceived_units: receivedUnits,\nsold_units: soldUnits,\nnew_on_hand_units: newOnHandUnits,\nreorder_point_units: reorderPointUnits,\ndays_of_supply: daysOfSupply,\ndaily_sales_velocity: dailyVelocity,\nsupplier_lead_time_days: leadTimeDays,\nretail_price_cents: retailPriceCents,\nretail_price_formatted: centsFmt(retailPriceCents),\nreceipt_unit_landed_cents: receiptUnitLandedCents,\nweighted_landed_cogs_cents: weightedLandedCogsCents,\nweighted_landed_cogs_formatted: centsFmt(weightedLandedCogsCents),\ntotal_shipment_landed_cents: totalShipmentLandedCents,\ntotal_shipment_landed_formatted: centsFmt(totalShipmentLandedCents),\ncustoms_tariff_bps: customsDutyBps,\ngross_margin_bps: grossMarginBps,\ngross_margin_pct: grossMarginPct,\nbelow_reorder_point: newOnHandUnits <= reorderPointUnits,\nlanded_cost_components: landedCostComponents,\nops_slack_channel: String(pol.ops_slack_channel || '#ops-3pl-inventory'),\ncoo_email: String(pol.coo_email || '<your-coo-supply-chain-email>')\n},\npairedItem: { item: idx }\n};\n});"
+      },
+      "id": "f779c7e9-2f67-4740-ab4c-cea3e8902fb7",
+      "name": "Compute Apportioned Landed Cost & Margin",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "27f642f7-5345-4b9e-8b2d-80fd93989ce4",
+              "leftValue": "={{ $json.route_class }}",
+              "rightValue": "SKIP_INVALID_OR_LOOP",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b6e4e2ad-0ae6-4acd-add2-c11c82be246b",
+      "name": "Filter Valid 3PL Landed Receipts",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3c0c70d7-f857-4a74-b007-f027cb20ebde",
+      "name": "Skip Empty 3PL Payload",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "sku_landed_cost_ledger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "receipt_id": "={{ $json.receipt_id }}",
+            "sku_code": "={{ $json.sku_code }}",
+            "received_units": "={{ $json.received_units }}",
+            "weighted_landed_cogs_formatted": "={{ $json.weighted_landed_cogs_formatted }}",
+            "gross_margin_pct": "={{ $json.gross_margin_pct }}",
+            "route_class": "={{ $json.route_class }}"
+          },
+          "matchingColumns": [
+            "receipt_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "135cbe4e-2d36-4465-a38b-c0f387baf236",
+      "name": "Log SKU Landed Cost To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Valid 3PL Landed Receipts').first().json.ops_slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ '3PL Landed Cost Audit [' + $('Filter Valid 3PL Landed Receipts').first().json.sku_code + ']: COGS $' + $('Filter Valid 3PL Landed Receipts').first().json.weighted_landed_cogs_formatted + ' | Gross Margin ' + $('Filter Valid 3PL Landed Receipts').first().json.gross_margin_pct + '%.' }}",
+        "otherOptions": {}
+      },
+      "id": "ef4b92c1-56fa-4cde-a1b6-ef66989bd98b",
+      "name": "Send 3PL Margin Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "3PL Receipt & Customs Freight Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set 3PL Margin & Reorder Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant 3PL Landed Cost & EOQ Simulator": {
+      "main": [
+        [
+          {
+            "node": "Set 3PL Margin & Reorder Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set 3PL Margin & Reorder Policy": {
+      "main": [
+        [
+          {
+            "node": "Compute Apportioned Landed Cost & Margin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Apportioned Landed Cost & Margin": {
+      "main": [
+        [
+          {
+            "node": "Filter Valid 3PL Landed Receipts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid 3PL Landed Receipts": {
+      "main": [
+        [
+          {
+            "node": "Log SKU Landed Cost To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Empty 3PL Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log SKU Landed Cost To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send 3PL Margin Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

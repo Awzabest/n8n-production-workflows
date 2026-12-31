@@ -1,0 +1,372 @@
+{
+  "name": "SOC 2 CC8.1 GitHub Change-Control Starter Lite",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SOC 2 CC8.1 GitHub PR Change-Control Evidence Starter (Lite Edition)\n\nCapture GitHub production merges, verify ticket IDs and peer review hashes, log audit evidence to Google Sheets, and alert SecOps in Slack.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "cab125c1-60cf-4487-b930-bfc67e660263",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## GitHub PR Merge Intake & CC8.1 Evaluator\n\nCaptures GitHub PR events or simulator runs and hashes CC8.1 evidence.",
+        "height": 464,
+        "width": 672,
+        "color": 7
+      },
+      "id": "a939f5bf-e86f-44d2-afc5-1e4e149dbde7",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Sheets Audit Log & SecOps Slack Alert\n\nLogs production merge evidence to Google Sheets and alerts SecOps.",
+        "height": 480,
+        "width": 672,
+        "color": 7
+      },
+      "id": "e6dc31da-0970-4102-b89e-6e8126b10b99",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "<your-github-org>",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "<your-production-repo>",
+          "mode": "name"
+        },
+        "events": [
+          "pull_request"
+        ],
+        "options": {}
+      },
+      "id": "dce1018c-886c-4c7d-8f79-4abb26bcc793",
+      "name": "GitHub Production PR Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "8dae7162-2305-422c-a561-6a7ea264b66c"
+    },
+    {
+      "parameters": {
+        "path": "soc2-cc8-pr-change-control-simulator",
+        "formTitle": "SOC 2 CC8.1 Production PR Change-Control Simulator",
+        "formDescription": "Simulate compliant peer-reviewed production merges vs unapproved self-merges or missing Jira/Linear ticket merges in 30 seconds.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "repo_full_name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "pr_number",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "pr_title",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "author_login",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "target_branch",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "is_merged",
+              "fieldType": "text",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cfd60db5-1e0a-431b-8496-0be1861518ca",
+      "name": "Instant SOC 2 PR & Access Simulator",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "6e0a3c8b-782b-4139-b576-07f3bd5664c8"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s2p-1",
+              "name": "github_org_repo",
+              "value": "<your-github-org>/<your-production-repo>",
+              "type": "string"
+            },
+            {
+              "id": "s2p-2",
+              "name": "protected_branches_csv",
+              "value": "main,master,production",
+              "type": "string"
+            },
+            {
+              "id": "s2p-3",
+              "name": "ciso_email",
+              "value": "<your-ciso-compliance-email>",
+              "type": "string"
+            },
+            {
+              "id": "s2p-4",
+              "name": "soc2_slack_channel",
+              "value": "#secops-soc2-evidence",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "960e0c31-3898-42e9-af37-e9d30184c83a",
+      "name": "Set SOC 2 CC6 & CC8 Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst polNodes = $('Set SOC 2 CC6 & CC8 Policy').all();\nconst pol = (polNodes[0] && polNodes[0].json) ? polNodes[0].json : {};\nlet rawTriggers = [];\nfor (const src of ['GitHub Production PR Trigger', 'Instant SOC 2 PR & Access Simulator']) {\ntry {\nconst arr = $(src).all();\nif (arr && arr.length) { rawTriggers = arr; break; }\n} catch (e) {}\n}\nfunction fnvHex(str) {\nlet h = 2166136261;\nfor (let i = 0; i < str.length; i++) {\nh ^= str.charCodeAt(i);\nh = Math.imul(h, 16777619);\n}\nreturn ('00000000' + (h >>> 0).toString(16)).slice(-8);\n}\nconst trig = (rawTriggers[0] && rawTriggers[0].json) ? rawTriggers[0].json : ((items[0] && items[0].json) ? items[0].json : {});\nconst body = (trig.body && typeof trig.body === 'object') ? trig.body : trig;\nconst pr = (body.pull_request && typeof body.pull_request === 'object') ? body.pull_request : body;\nconst reviewsRaw = [];\nfor (const it of items) {\nconst r = it.json || {};\nif (Array.isArray(r)) {\nfor (const x of r) reviewsRaw.push(x);\n} else if (r.state && r.user) {\nreviewsRaw.push(r);\n}\n}\nif (Array.isArray(body.simulated_reviews)) {\nfor (const x of body.simulated_reviews) reviewsRaw.push(x);\n}\nconst isLoop = Boolean(body.x_soc2_internal === true);\nconst action = String(body.action || (pr.merged ? 'closed' : 'closed')).toLowerCase();\nconst isMerged = Boolean(pr.merged === true || String(body.is_merged || '').toLowerCase() === 'true');\nconst baseBranch = String((pr.base && pr.base.ref) || body.target_branch || 'main').trim();\nconst protectedBranches = String(pol.protected_branches_csv || 'main,master,production').split(',').map((s) => s.trim().toLowerCase());\nconst isProtectedTarget = protectedBranches.includes(baseBranch.toLowerCase());\nconst prNumber = Math.max(0, Math.round(Number(pr.number ?? body.pr_number ?? 0)));\nconst repoName = String((body.repository && body.repository.full_name) || body.repo_full_name || pol.github_org_repo || 'org/repo').trim();\nconst prTitle = String(pr.title || body.pr_title || '').trim();\nconst prBody = String(pr.body || body.pr_description || '').trim();\nconst authorLogin = String((pr.user && pr.user.login) || body.author_login || '').trim().toLowerCase();\nconst mergeCommitSha = String(pr.merge_commit_sha || body.merge_commit_sha || 'sha-unset').trim();\nconst ciChecksPassed = !(body.ci_checks_passed === false || String(body.ci_checks_passed || 'true').toLowerCase() === 'false');\nconst ticketRegex = /\\b([A-Z]{2,10}-\\d{1,6})\\b/;\nconst ticketHit = (prTitle + ' ' + prBody).match(ticketRegex);\nconst changeTicketId = ticketHit ? ticketHit[1] : '';\nconst independentApprovers = [];\nfor (const rev of reviewsRaw) {\nconst st = String(rev.state || '').toUpperCase();\nconst reviewer = String((rev.user && rev.user.login) || rev.reviewer || '').trim().toLowerCase();\nif (st === 'APPROVED' && reviewer && reviewer !== authorLogin && !independentApprovers.includes(reviewer)) {\nindependentApprovers.push(reviewer);\n}\n}\nconst violations = [];\nif (independentApprovers.length === 0) violations.push('NO_INDEPENDENT_PEER_APPROVAL_SELF_MERGE');\nif (!changeTicketId) violations.push('MISSING_CHANGE_TICKET_REFERENCE');\nif (!ciChecksPassed) violations.push('CI_STATUS_CHECKS_FAILED_OR_BYPASSED');\nlet routeClass = 'COMPLIANT_CC8_EVIDENCE';\nif (isLoop || prNumber <= 0 || action !== 'closed' || !isMerged || !isProtectedTarget) {\nrouteClass = 'SKIP_NON_PROD_MERGE';\n} else if (violations.length > 0) {\nrouteClass = 'CC8_CHANGE_CONTROL_VIOLATION';\n}\nconst evidenceId = repoName.replace(/[^A-Za-z0-9_-]/g, '_') + '::PR-' + prNumber;\nconst evidenceHash = 'CC8-SHA-' + fnvHex(evidenceId + '|' + authorLogin + '|' + independentApprovers.join(',') + '|' + changeTicketId + '|' + mergeCommitSha);\nreturn [{\njson: {\nroute_class: routeClass,\nevidence_id: evidenceId,\nrepo_full_name: repoName,\nrepo_owner: repoName.split('/')[0] || '<your-github-org>',\nrepo_short: repoName.split('/')[1] || '<your-prod-repo>',\npr_number: prNumber,\npr_title: prTitle || ('PR #' + prNumber),\ntarget_branch: baseBranch,\nauthor_login: authorLogin || 'unknown',\nindependent_approvers: independentApprovers,\nindependent_approver_csv: independentApprovers.join(', ') || 'NONE',\nchange_ticket_id: changeTicketId || 'MISSING',\nci_checks_passed: ciChecksPassed,\nmerge_commit_sha: mergeCommitSha,\nviolation_reasons: violations.join('; ') || 'CC8.1_PEER_REVIEW_AND_TICKET_VERIFIED',\ntamper_evidence_hash: evidenceHash,\nsoc2_slack_channel: String(pol.soc2_slack_channel || '#secops-soc2-evidence'),\nciso_email: String(pol.ciso_email || '<your-ciso-compliance-email>')\n},\npairedItem: { item: 0 }\n}];"
+      },
+      "id": "6f4ca919-363b-4122-a896-b7a74f868d83",
+      "name": "Evaluate CC8.1 Peer Review & Evidence Hash",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c10b1765-57ba-45f8-8159-5f1b542396ef",
+              "leftValue": "={{ $json.route_class }}",
+              "rightValue": "SKIP_NON_PROD_MERGE",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3cc24c2d-fda4-496d-88b5-6c5c97df2c48",
+      "name": "Filter Production Merge Events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8f60fa17-7b04-4fa0-a64d-48c400137a77",
+      "name": "Skip Non Production PR",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "soc2_cc8_pr_evidence",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evidence_id": "={{ $json.evidence_id }}",
+            "author_login": "={{ $json.author_login }}",
+            "independent_approver_csv": "={{ $json.independent_approver_csv }}",
+            "change_ticket_id": "={{ $json.change_ticket_id }}",
+            "route_class": "={{ $json.route_class }}",
+            "tamper_evidence_hash": "={{ $json.tamper_evidence_hash }}"
+          },
+          "matchingColumns": [
+            "evidence_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "490c948a-c126-49d0-a8ba-2f4c76fb6a7f",
+      "name": "Log SOC 2 PR Evidence To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Production Merge Events').first().json.soc2_slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'SOC 2 CC8.1 PR Audit [' + $('Filter Production Merge Events').first().json.evidence_id + ']: ' + $('Filter Production Merge Events').first().json.route_class + ' (Hash ' + $('Filter Production Merge Events').first().json.tamper_evidence_hash + ').' }}",
+        "otherOptions": {}
+      },
+      "id": "9ab4d12d-55fe-411b-8328-b032b2845bb8",
+      "name": "Send SecOps Slack Evidence Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "GitHub Production PR Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set SOC 2 CC6 & CC8 Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant SOC 2 PR & Access Simulator": {
+      "main": [
+        [
+          {
+            "node": "Set SOC 2 CC6 & CC8 Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set SOC 2 CC6 & CC8 Policy": {
+      "main": [
+        [
+          {
+            "node": "Evaluate CC8.1 Peer Review & Evidence Hash",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate CC8.1 Peer Review & Evidence Hash": {
+      "main": [
+        [
+          {
+            "node": "Filter Production Merge Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Production Merge Events": {
+      "main": [
+        [
+          {
+            "node": "Log SOC 2 PR Evidence To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Non Production PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log SOC 2 PR Evidence To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send SecOps Slack Evidence Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

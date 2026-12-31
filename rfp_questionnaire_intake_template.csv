@@ -1,0 +1,2 @@
+rfp_id,prospect_company,deal_arr_usd,question_count,has_custom_legal_clause,route_class
+RFP-DEMO-01,Acme Enterprise,75000,12,false,VALID_STANDARD_SECURITY_RFP

@@ -1,0 +1,2 @@
+receipt_id,sku_code,received_units,weighted_landed_cogs_formatted,gross_margin_pct,route_class
+3PL-RCV-101,SKU-PRO-01,1000,12.50,67.95,POST_3PL_LANDED_COST_BILL

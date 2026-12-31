@@ -1,0 +1,358 @@
+{
+  "name": "B2B RFP & Security Questionnaire Triage Starter Lite",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B RFP & Security Questionnaire Triage Starter (Lite Edition)\n\nCapture inbound security questionnaires, classify SOC 2 / encryption / SSO / legal redline questions, log to Google Sheets, and alert Sales Engineering in Slack.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "28348349-52fb-416a-80cd-278c9abc2062",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## RFP Intake & Security Control Classifier\n\nCaptures RFP webhooks or simulator runs and classifies security domains.",
+        "height": 480,
+        "width": 672,
+        "color": 7
+      },
+      "id": "9f1c0c9c-9743-479a-82d4-8071e6e2f0e6",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Sheets RFP Ledger & SE Slack Alert\n\nLogs valid RFP packages to Google Sheets and notifies Sales Engineering.",
+        "height": 496,
+        "width": 672,
+        "color": 7
+      },
+      "id": "2dfebc93-b9b0-42a8-b7c7-be69d3a4ece4",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "v1/b2b-rfp-questionnaire",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "fb9ccf2c-0315-4f50-8cb6-ac175e0efdc8",
+      "name": "Inbound RFP & Security Questionnaire Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "d278791d-acb2-4639-a3a5-815cc9712323"
+    },
+    {
+      "parameters": {
+        "path": "enterprise-rfp-security-questionnaire-simulator",
+        "formTitle": "Enterprise RFP & CAIQ Security Questionnaire Simulator",
+        "formDescription": "Simulate multi-question B2B SOC 2, encryption, SSO, GDPR, and custom SLA security questionnaires grounded by PGVector RAG in 30 seconds.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "rfp_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "prospect_company",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "deal_arr_usd",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "hubspot_deal_id",
+              "fieldType": "text",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "questions_multiline",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d23b486e-f913-48d2-a5e4-9f58a6f6981b",
+      "name": "Enterprise RFP & Questionnaire Simulator",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "5aee036d-d611-485b-96d2-5b586ac11c9e"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "rfpp-1",
+              "name": "min_auto_approve_confidence_pct",
+              "value": 85,
+              "type": "number"
+            },
+            {
+              "id": "rfpp-2",
+              "name": "enterprise_arr_ciso_gate_usd",
+              "value": 50000,
+              "type": "number"
+            },
+            {
+              "id": "rfpp-3",
+              "name": "se_lead_email",
+              "value": "<your-ciso-or-se-lead-email>",
+              "type": "string"
+            },
+            {
+              "id": "rfpp-4",
+              "name": "rfp_slack_channel",
+              "value": "#secops-rfp-desk",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fceff0ff-464a-4131-abe6-957f384fbf08",
+      "name": "Set RFP Triage & Confidence Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst polNodes = $('Set RFP Triage & Confidence Policy').all();\nconst pol = (polNodes[0] && polNodes[0].json) ? polNodes[0].json : {};\nlet rawTriggers = [];\nfor (const src of ['Inbound RFP & Security Questionnaire Webhook', 'Enterprise RFP & Questionnaire Simulator']) {\ntry {\nconst arr = $(src).all();\nif (arr && arr.length) { rawTriggers = arr; break; }\n} catch (e) {}\n}\nlet hsSearch = [];\ntry { hsSearch = $('Search HubSpot Deal By Filtered Name').all(); } catch (e) {}\nconst bankRows = items.map((x) => x.json || {}).filter((r) => r.canonical_question || r.control_domain);\nconst trig = (rawTriggers[0] && rawTriggers[0].json) ? rawTriggers[0].json : {};\nconst body = (trig.body && typeof trig.body === 'object') ? trig.body : trig;\nconst hsRes = (hsSearch[0] && hsSearch[0].json && Array.isArray(hsSearch[0].json.results) && hsSearch[0].json.results[0]) ? hsSearch[0].json.results[0] : {};\nconst hsProps = hsRes.properties || {};\nconst isLoop = Boolean(body.x_rfp_internal === true);\nconst rfpId = String(body.rfp_id || '').trim();\nconst prospectName = String(body.prospect_company || hsProps.dealname || '').trim();\nconst hubspotDealId = String(body.hubspot_deal_id || hsRes.id || '').trim();\nconst dealArrUsd = Math.max(0, Math.round(Number(body.deal_arr_usd ?? hsProps.amount ?? 0)));\nlet rawQuestions = [];\nif (Array.isArray(body.questions) && body.questions.length) {\nrawQuestions = body.questions.map((q) => typeof q === 'string' ? q : String(q.question_text || q.question || ''));\n} else if (typeof body.questions_multiline === 'string' && body.questions_multiline.trim()) {\nrawQuestions = body.questions_multiline.split(/\\r?\\n|\\|\\|/).map((s) => s.replace(/^\\s*\\d+[\\).\\-\\s]+/, '').trim()).filter(Boolean);\n}\nfunction classifyDomain(qText) {\nconst low = qText.toLowerCase();\nif (/indemnif|unlimited liability|liquidated damages|custom sla penalty|source code escrow/.test(low)) return 'CUSTOM_LEGAL_REDLINE';\nif (/encrypt|aes|tls|kms|key rotation|at rest|in transit/.test(low)) return 'ENCRYPTION_CRYPTO';\nif (/sso|saml|oidc|mfa|rbac|least privilege|access review/.test(low)) return 'IAM_ACCESS_CONTROL';\nif (/soc\\s*2|iso\\s*27001|penetration test|pentest|audit report/.test(low)) return 'COMPLIANCE_CERTIFICATIONS';\nif (/gdpr|dpa|subprocessor|data residency|deletion|retention/.test(low)) return 'PRIVACY_GDPR_DATA';\nif (/incident|breach|rto|rpo|backup|disaster recovery|uptime/.test(low)) return 'INCIDENT_BCP_SLA';\nreturn 'GENERAL_SECURITY_ARCH';\n}\nconst parsedQuestions = rawQuestions.slice(0, 25).map((qText, idx) => {\nconst domain = classifyDomain(qText);\nconst isCustomLegal = domain === 'CUSTOM_LEGAL_REDLINE';\nconst matchedBank = bankRows.find((b) => String(b.control_domain || '').toUpperCase() === domain);\nreturn {\nq_index: idx + 1,\nquestion_code: 'Q-' + String(idx + 1).padStart(2, '0'),\nquestion_text: qText,\ncontrol_domain: domain,\ntriggers_legal_redline: isCustomLegal,\nbank_hint_citation: matchedBank ? String(matchedBank.citation_doc_id || '') : '',\nbank_hint_answer: matchedBank ? String(matchedBank.approved_answer || '') : ''\n};\n});\nconst hasCustomLegalRisk = parsedQuestions.some((q) => q.triggers_legal_redline);\nconst isValidRfp = Boolean(!isLoop && rfpId.length > 0 && prospectName.length > 0 && parsedQuestions.length > 0);\nreturn [{\njson: {\nis_valid_rfp: isValidRfp,\nroute_class: isValidRfp ? (hasCustomLegalRisk ? 'VALID_WITH_LEGAL_REDLINE' : 'VALID_STANDARD_SECURITY_RFP') : 'SKIP_INVALID_OR_LOOP',\nrfp_id: rfpId || 'INVALID_RFP',\nprospect_company: prospectName || 'Unknown Prospect',\nhubspot_deal_id: hubspotDealId,\ndeal_arr_usd: dealArrUsd,\nquestion_count: parsedQuestions.length,\nhas_custom_legal_clause: hasCustomLegalRisk,\nparsed_questions: parsedQuestions,\nquestions_prompt_block: parsedQuestions.map((q) => q.question_code + ' [' + q.control_domain + ']: ' + q.question_text + (q.bank_hint_citation ? ' (Canonical Bank Ref: ' + q.bank_hint_citation + ')' : '')).join('\\n'),\nmin_confidence_pct: Math.max(50, Math.min(99, Math.round(Number(pol.min_auto_approve_confidence_pct ?? 85)))),\nenterprise_arr_gate_usd: Math.max(0, Math.round(Number(pol.enterprise_arr_ciso_gate_usd ?? 50000))),\nse_lead_email: String(pol.se_lead_email || '<your-ciso-or-se-lead-email>'),\nrfp_slack_channel: String(pol.rfp_slack_channel || '#secops-rfp-desk')\n},\npairedItem: { item: 0 }\n}];"
+      },
+      "id": "7fde2df1-9b31-4b42-b904-b2cae246b92b",
+      "name": "Parse Questionnaire & Classify Controls",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0e1972ca-4679-40fe-9e07-47cf19d88b1d",
+              "leftValue": "={{ $json.is_valid_rfp }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e7d74208-0286-432d-994e-86c555837168",
+      "name": "Filter Valid RFP Submissions",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "efdf700a-ee5d-47eb-a264-f951cae9da39",
+      "name": "Skip Empty RFP Payload",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "rfp_questionnaire_intake",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "rfp_id": "={{ $json.rfp_id }}",
+            "prospect_company": "={{ $json.prospect_company }}",
+            "deal_arr_usd": "={{ $json.deal_arr_usd }}",
+            "question_count": "={{ $json.question_count }}",
+            "has_custom_legal_clause": "={{ $json.has_custom_legal_clause }}",
+            "route_class": "={{ $json.route_class }}"
+          },
+          "matchingColumns": [
+            "rfp_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "278b663f-7aff-41f6-8b94-b085b229d623",
+      "name": "Log RFP Intake To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Valid RFP Submissions').first().json.rfp_slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'Inbound B2B Security RFP [' + $('Filter Valid RFP Submissions').first().json.rfp_id + '] from ' + $('Filter Valid RFP Submissions').first().json.prospect_company + ' (' + $('Filter Valid RFP Submissions').first().json.question_count + ' questions, LegalRedline=' + $('Filter Valid RFP Submissions').first().json.has_custom_legal_clause + ').' }}",
+        "otherOptions": {}
+      },
+      "id": "d9c650ac-2bff-4971-ac28-f65cb0ef275e",
+      "name": "Alert Sales Engineering Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "Inbound RFP & Security Questionnaire Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set RFP Triage & Confidence Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enterprise RFP & Questionnaire Simulator": {
+      "main": [
+        [
+          {
+            "node": "Set RFP Triage & Confidence Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set RFP Triage & Confidence Policy": {
+      "main": [
+        [
+          {
+            "node": "Parse Questionnaire & Classify Controls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Questionnaire & Classify Controls": {
+      "main": [
+        [
+          {
+            "node": "Filter Valid RFP Submissions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid RFP Submissions": {
+      "main": [
+        [
+          {
+            "node": "Log RFP Intake To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Empty RFP Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log RFP Intake To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Alert Sales Engineering Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
