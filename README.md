@@ -35,6 +35,8 @@ Compatible out of the box with **Self-Hosted n8n Community Edition** (zero paid 
   - [Get Pro Bundle + SQL DDL ($39) / Done-For-You Live Setup ($245)](https://ateliergrid.gumroad.com/l/n8n-soc2-access-review)
 - **Enterprise Supply Chain — Shopify 3PL Landed-Cost Capitalization, Tariff Margin Guard & EOQ Supplier PO Engine (`52 Nodes` + Shopify + QuickBooks + PostgreSQL DDL):**
   - [Get Pro Bundle + SQL DDL ($39) / Done-For-You Live Setup ($245)](https://ateliergrid.gumroad.com/l/n8n-shopify-3pl-landed-cost)
+- **Enterprise B2B Support, ITSM & Churn Ops — B2B Support PGVector RAG Deflection, Jira Bug Escalation & Hourly SLA Churn Shield (`57 Nodes` + PostgreSQL `pgvector` + Jira + HubSpot + Gmail):**
+  - [Get Pro Bundle + PGVector SQL ($39) / Done-For-You Live Setup ($245)](https://ateliergrid.gumroad.com/l/n8n-b2b-support-rag-sla)
 - **Enterprise Order-to-Cash — B2B Accounts Receivable Credit-Hold, 30/60/90d Aging & FIFO Cash Application Engine (`55 Nodes` + QuickBooks + Stripe + HubSpot + PostgreSQL DDL):**
   - [Get Pro Bundle + SQL DDL ($39) / Done-For-You Live Setup ($245)](https://ateliergrid.gumroad.com/l/n8n-b2b-ar-credit-hold-cash-app)
 - **Core B2B Operations Suite Bundle:** [Get Core Enterprise Bundle ($99) / Done-For-You Live Setup ($295)](https://ateliergrid.gumroad.com/l/n8n-enterprise-automation-bundle)
@@ -162,6 +164,17 @@ Protect e-commerce gross margins and prevent stockouts by apportioning 3PL facto
 
 - **Free Starter Lite (`8 Nodes`):** [`shopify_3pl_landed_cost_lite_free.json`](./shopify_3pl_landed_cost_lite_free.json) + [`sku_landed_cost_ledger_template.csv`](./sku_landed_cost_ledger_template.csv)
 - **Full 52-Node Enterprise Pro Bundle + PostgreSQL DDL:** [ateliergrid.gumroad.com/l/n8n-shopify-3pl-landed-cost](https://ateliergrid.gumroad.com/l/n8n-shopify-3pl-landed-cost)
+
+---
+
+## System 13 (B2B Support, ITSM & Churn RAG): B2B Support PGVector RAG Deflection, Jira Bug Escalation & Hourly SLA Churn Shield (`57 Nodes`)
+
+Deflect repetitive Tier-1 B2B how-to tickets with zero hallucinated promises while protecting high-ARR renewals by indexing troubleshooting runbooks into **PostgreSQL `pgvector`** (`text-embedding-3-small`), enriching **Gmail** / webhook tickets with filtered **HubSpot** company ARR and 14-day ticket velocity, scoring `P1–P3` SLA countdowns (`15m / 60m / 240m`) and `0–99` churn signals, triaging via an 8-node **PGVector + Jira JQL AI Agent**, escalating bugs and churn threats to native **Jira Software Cloud** + VP Customer Success `Gmail sendAndWait` + **HubSpot CSM Executive Save Tasks**, and paging Slack hourly before SLA deadlines breach.
+
+![B2B Support PGVector RAG, Jira & SLA Churn 5-Lane Architecture](./14_b2b_support_rag_sla_5lane_architecture.png)
+
+- **Free Starter Lite (`8 Nodes`):** [`b2b_support_rag_sla_lite_free.json`](./b2b_support_rag_sla_lite_free.json) + [`b2b_support_sla_triage_template.csv`](./b2b_support_sla_triage_template.csv)
+- **Full 57-Node Enterprise Pro Bundle + PGVector SQL DDL:** [ateliergrid.gumroad.com/l/n8n-b2b-support-rag-sla](https://ateliergrid.gumroad.com/l/n8n-b2b-support-rag-sla)
 
 ---
 
