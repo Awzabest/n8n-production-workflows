@@ -1,0 +1,2 @@
+ticket_id,customer_email,account_domain,severity,sla_target_mins,churn_risk_score
+TKT-101,cto@apex.io,apex.io,P1_OUTAGE,15,90

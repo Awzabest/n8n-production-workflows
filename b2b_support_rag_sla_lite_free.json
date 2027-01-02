@@ -1,0 +1,370 @@
+{
+  "name": "B2B Support SLA & Churn Triage Starter Lite",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## B2B Support SLA & Churn Risk Triage Starter (Lite Edition)\n\nCapture inbound B2B support tickets, block autoresponder loops, score P1\u2013P3 SLA windows and churn signals, log to Google Sheets, and alert Slack.",
+        "height": 896,
+        "width": 480
+      },
+      "id": "1ea499fa-b766-49e4-9e9e-19292c7b3744",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Ticket Intake, Loop Guard & Churn Scorer\n\nCaptures support webhooks or simulator runs and scores SLA severity and churn risk.",
+        "height": 480,
+        "width": 672,
+        "color": 7
+      },
+      "id": "a207f913-bb0f-40ae-a207-9ff668282d02",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Sheets SLA Ledger & Support Slack Alert\n\nLogs valid B2B tickets to Google Sheets and notifies Support Ops.",
+        "height": 480,
+        "width": 672,
+        "color": 7
+      },
+      "id": "c8683b89-9795-4b3e-bd92-c3b2badba278",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "v1/b2b-support-tickets",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "62713a93-128c-4445-849c-e738a8586913",
+      "name": "Inbound B2B Support Ticket Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        640,
+        128
+      ],
+      "webhookId": "90488929-416d-4d2e-91ce-cf7a9789d935"
+    },
+    {
+      "parameters": {
+        "path": "b2b-support-sla-churn-simulator",
+        "formTitle": "Instant B2B Support RAG, SLA & Churn Simulator",
+        "formDescription": "Simulate Tier-1 PGVector how-to auto-deflection, P1 outage Jira bug escalation, and high-ARR churn redline detection in 30 seconds.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "ticket_id",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "customer_email",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "account_domain",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "subject",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "ticket_body",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4a9ce902-cf15-4d3b-8e4e-da3edc15e612",
+      "name": "Instant B2B Support & Churn Simulator",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        288
+      ],
+      "webhookId": "28db7891-7a51-4e13-b240-fe7722a937af"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "sp-1",
+              "name": "min_auto_deflect_confidence_pct",
+              "value": 88,
+              "type": "number"
+            },
+            {
+              "id": "sp-2",
+              "name": "enterprise_arr_threshold_usd",
+              "value": 36000,
+              "type": "number"
+            },
+            {
+              "id": "sp-3",
+              "name": "p1_first_response_sla_mins",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "sp-4",
+              "name": "jira_project_key",
+              "value": "SUP",
+              "type": "string"
+            },
+            {
+              "id": "sp-5",
+              "name": "cs_lead_email",
+              "value": "<your-vp-customer-success-email>",
+              "type": "string"
+            },
+            {
+              "id": "sp-6",
+              "name": "support_slack_channel",
+              "value": "#b2b-support-triage",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2288b09d-2143-4bcb-82e1-615144dc283d",
+      "name": "Set B2B SLA & Deflection Policy",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const items = $input.all();\nconst polNodes = $('Set B2B SLA & Deflection Policy').all();\nconst pol = (polNodes[0] && polNodes[0].json) ? polNodes[0].json : {};\nlet rawTriggers = [];\nfor (const src of ['Gmail Support Inbox Trigger', 'Inbound B2B Support Ticket Webhook', 'Instant B2B Support & Churn Simulator']) {\ntry {\nconst arr = $(src).all();\nif (arr && arr.length) { rawTriggers = arr; break; }\n} catch (e) {}\n}\nlet hsSearch = [];\ntry { hsSearch = $('Search HubSpot Account ARR By Domain').all(); } catch (e) {}\nconst velocityRow = (items[0] && items[0].json) ? items[0].json : {};\nconst trig = (rawTriggers[0] && rawTriggers[0].json) ? rawTriggers[0].json : {};\nconst body = (trig.body && typeof trig.body === 'object') ? trig.body : trig;\nconst headers = (trig.headers && typeof trig.headers === 'object') ? trig.headers : {};\nconst hsComp = (hsSearch[0] && hsSearch[0].json && Array.isArray(hsSearch[0].json.results) && hsSearch[0].json.results[0]) ? hsSearch[0].json.results[0] : {};\nconst hsProps = hsComp.properties || {};\nconst rawFrom = String(body.customer_email || body.from || (body.From) || '').trim();\nconst emailMatch = rawFrom.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/);\nconst customerEmail = emailMatch ? emailMatch[0].toLowerCase() : rawFrom.toLowerCase();\nconst extractedDomain = customerEmail.includes('@') ? customerEmail.split('@')[1] : '';\nconst accountDomain = String(body.account_domain || hsProps.domain || extractedDomain || '').trim().toLowerCase();\nconst subject = String(body.subject || body.Subject || '').trim();\nconst ticketBody = String(body.ticket_body || body.snippet || body.text || '').trim();\nconst ticketId = String(body.ticket_id || body.id || ('TKT-' + (accountDomain ? accountDomain.replace(/[^a-z0-9]/g, '').slice(0, 8).toUpperCase() : 'GEN'))).trim();\nconst isAutoLoop = Boolean(\nbody.x_support_internal === true ||\nString(headers['auto-submitted'] || '').toLowerCase() === 'auto-replied' ||\n/^(auto:|automatic reply:|out of office)/i.test(subject) ||\n/noreply@|no-reply@|mailer-daemon@/i.test(customerEmail)\n);\nconst accountArrUsd = Math.max(0, Math.round(Number(body.account_arr_usd ?? hsProps.annualrevenue ?? 0)));\nconst enterpriseGateUsd = Math.max(1000, Math.round(Number(pol.enterprise_arr_threshold_usd ?? 36000)));\nconst accountTier = accountArrUsd >= enterpriseGateUsd ? 'ENTERPRISE' : (accountArrUsd >= 12000 ? 'MID_MARKET' : 'STANDARD');\nconst recent14dTickets = Math.max(0, Math.round(Number(velocityRow.recent_tickets_14d ?? 0)));\nconst combinedLow = (subject + ' ' + ticketBody).toLowerCase();\nconst isOutage = /production down|500 error|outage|data loss|sev-?1|p1|cannot log in|sso broken|webhook failing 100%/.test(combinedLow);\nconst isDegraded = /timeout|latency|rate limit|429|sync error|bug|regression|broken|billing mismatch/.test(combinedLow);\nconst hasChurnRedline = /cancel subscription|canceling|switch to competitor|terminate contract|non-renewal|sla credit|refund|legal counsel|breach of contract/.test(combinedLow);\nconst severity = isOutage ? 'P1_OUTAGE' : (isDegraded ? 'P2_DEGRADED' : 'P3_HOWTO');\nconst p1Mins = Math.max(5, Math.round(Number(pol.p1_first_response_sla_mins ?? 15)));\nconst slaTargetMins = severity === 'P1_OUTAGE' ? p1Mins : (severity === 'P2_DEGRADED' ? 60 : 240);\nlet churnScore = 10;\nif (hasChurnRedline) churnScore += 55;\nif (severity === 'P1_OUTAGE') churnScore += 25;\nelse if (severity === 'P2_DEGRADED') churnScore += 10;\nif (recent14dTickets >= 4) churnScore += 20;\nif (accountTier === 'ENTERPRISE' && (isOutage || hasChurnRedline)) churnScore += 10;\nchurnScore = Math.min(99, churnScore);\nconst isValidTicket = Boolean(!isAutoLoop && customerEmail.includes('@') && (subject.length >= 3 || ticketBody.length >= 8));\nreturn [{\njson: {\nis_valid_ticket: isValidTicket,\nskip_reason: isValidTicket ? 'VALID_INBOUND_TICKET' : (isAutoLoop ? 'loop_or_autoresponder_blocked' : 'missing_sender_or_body'),\nticket_id: ticketId,\ncustomer_email: customerEmail,\naccount_domain: accountDomain || 'unknown.io',\naccount_name: String(hsProps.name || body.account_name || accountDomain || 'B2B Customer'),\nhubspot_company_id: String(hsComp.id || body.hubspot_company_id || ''),\naccount_arr_usd: accountArrUsd,\naccount_tier: accountTier,\nrecent_tickets_14d: recent14dTickets,\nsubject: subject || 'Support Request',\nticket_body: ticketBody,\nseverity: severity,\nsla_target_mins: slaTargetMins,\nhas_churn_or_credit_redline: hasChurnRedline,\nchurn_risk_score: churnScore,\nmin_deflect_confidence_pct: Math.max(60, Math.min(99, Math.round(Number(pol.min_auto_deflect_confidence_pct ?? 88)))),\njira_project_key: String(pol.jira_project_key || 'SUP'),\ncs_lead_email: String(pol.cs_lead_email || '<your-vp-customer-success-email>'),\nsupport_slack_channel: String(pol.support_slack_channel || '#b2b-support-triage')\n},\npairedItem: { item: 0 }\n}];"
+      },
+      "id": "ee602a78-6f49-43ea-bd43-a2a158aa6255",
+      "name": "Score Ticket Severity, SLA & Churn Signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0c2cb2bd-b8c2-4b86-be13-f0bf92860083",
+              "leftValue": "={{ $json.is_valid_ticket }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c06f71b8-daa2-4ae2-a6d5-649aed64a988",
+      "name": "Filter Valid Support Tickets",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2952e52e-fb86-450b-a7b0-9ad1570c8082",
+      "name": "Skip Autoresponder Loop",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<your-google-sheet-id>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "b2b_support_sla_triage",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticket_id": "={{ $json.ticket_id }}",
+            "customer_email": "={{ $json.customer_email }}",
+            "account_domain": "={{ $json.account_domain }}",
+            "severity": "={{ $json.severity }}",
+            "sla_target_mins": "={{ $json.sla_target_mins }}",
+            "churn_risk_score": "={{ $json.churn_risk_score }}"
+          },
+          "matchingColumns": [
+            "ticket_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "618f79b4-6e8a-47e3-ada1-6670eef7d32b",
+      "name": "Log Ticket SLA To Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Filter Valid Support Tickets').first().json.support_slack_channel }}",
+          "mode": "name"
+        },
+        "text": "={{ 'B2B Support Ticket [' + $('Filter Valid Support Tickets').first().json.ticket_id + '] Severity=' + $('Filter Valid Support Tickets').first().json.severity + ' (' + $('Filter Valid Support Tickets').first().json.sla_target_mins + 'm SLA) | ChurnRisk=' + $('Filter Valid Support Tickets').first().json.churn_risk_score + '/99.' }}",
+        "otherOptions": {}
+      },
+      "id": "38308c1f-021f-408c-b8e1-b5471c2d5f05",
+      "name": "Alert Support Triage Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        128
+      ]
+    }
+  ],
+  "connections": {
+    "Inbound B2B Support Ticket Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set B2B SLA & Deflection Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instant B2B Support & Churn Simulator": {
+      "main": [
+        [
+          {
+            "node": "Set B2B SLA & Deflection Policy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set B2B SLA & Deflection Policy": {
+      "main": [
+        [
+          {
+            "node": "Score Ticket Severity, SLA & Churn Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Ticket Severity, SLA & Churn Signals": {
+      "main": [
+        [
+          {
+            "node": "Filter Valid Support Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid Support Tickets": {
+      "main": [
+        [
+          {
+            "node": "Log Ticket SLA To Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Autoresponder Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Ticket SLA To Sheets": {
+      "main": [
+        [
+          {
+            "node": "Alert Support Triage Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
